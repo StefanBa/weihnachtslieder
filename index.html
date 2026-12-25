@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193d32"><title>Weihnachtslieder</title>
+<style>
+:root{color-scheme:light;--bg:#faf8f3;--ink:#1b2b26;--green:#193d32;--red:#a3382b;--border:#e6e0d6;--lyric-size:1.125rem}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.5}
+header{color:#fff9ed;background:linear-gradient(115deg,#183b30 0%,#204638 62%,#193d32 100%);padding:24px 18px 22px;border-bottom:2px solid #caa66d;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+header .inner{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+header h1{font-size:clamp(1.57rem,6.7vw,2.8rem);font-weight:650;letter-spacing:-.045em;line-height:1.12;white-space:nowrap}
+.title-ornament{position:relative;width:44px;height:42px;flex:0 0 44px;color:#e3c18a;opacity:.95}
+.title-ornament i{position:absolute;display:block;background:currentColor;clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%)}
+.title-ornament i:nth-child(1){width:26px;height:26px;left:5px;top:10px}
+.title-ornament i:nth-child(2){width:10px;height:10px;right:0;top:2px}
+.title-ornament i:nth-child(3){width:7px;height:7px;right:1px;bottom:1px;opacity:.75}
+@media(max-width:350px){header{padding:21px 12px 19px}header .inner{gap:7px}.title-ornament{flex-basis:33px;width:33px;transform:scale(.82);transform-origin:right center}}
+h1,h2{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:650;letter-spacing:-.035em;text-wrap:pretty}
+h1{font-size:clamp(1.8rem,7vw,3rem);margin:0;line-height:1.12}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:7px 12px;--tool-width:42px;--tool-gap:5px}
+nav .inner{max-width:760px;margin:auto;display:flex;align-items:center;gap:var(--tool-gap);flex-wrap:nowrap;min-width:0}
+nav button{font:inherit;cursor:pointer;border:1px solid var(--border);border-radius:8px;color:var(--green);background:white}
+nav .tool-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 var(--tool-width);width:var(--tool-width);height:42px;min-width:var(--tool-width);padding:0}
+nav #toggle[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#songPicker{position:relative;flex:1 1 0;min-width:0}
+#songSelect{font:inherit;font-size:.89rem;font-weight:750;color:#fff;background:var(--green);border:1px solid var(--green);border-radius:8px;height:42px;padding:0 8px;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;text-align:left}
+#songSelect span{white-space:nowrap}
+#songSelect svg{flex:none;color:currentColor}
+#songSelect:focus-visible,#songMenu button:focus-visible{outline:2px solid #477e66;outline-offset:2px}
+#songMenu{position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 24px));max-width:none;max-height:min(84dvh,720px);padding:0;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:16px;box-shadow:0 20px 70px #193d3240;overflow:hidden}
+html.song-menu-open{overflow:hidden;overscroll-behavior:none}
+@media screen{html{scrollbar-gutter:stable}}
+#songMenu[open]{display:flex;flex-direction:column;overscroll-behavior:contain}
+#songMenu::backdrop{background:#142d25a0}
+.song-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--border);flex:none}
+.song-menu-heading h2{margin:0;font-size:1.55rem}
+#closeSongMenu{border:1px solid var(--border);border-radius:50%;width:40px;height:40px;background:white;color:var(--green);display:grid;place-items:center;cursor:pointer}
+#songMenuList{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:7px 10px max(10px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#songMenuList button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--border);text-align:left;font:inherit;font-size:1rem;min-height:46px;padding:8px 10px;background:transparent;color:var(--ink);cursor:pointer;border-radius:7px}
+#songMenuList button:last-child{border-bottom-color:transparent}
+#songMenuList button:hover,#songMenuList button:focus-visible{background:#edf2ed}
+#songMenuList button[aria-current=true]{background:#dcebe1;color:var(--green);font-weight:750;border-bottom-color:transparent}
+.song-menu-number{font-size:.85rem;color:#527163;font-variant-numeric:tabular-nums;min-width:1.45rem;text-align:right}
+@media(max-width:600px){#songMenu{margin:auto 0 0;width:100%;max-height:88dvh;border-radius:18px 18px 0 0;border-bottom:0}.song-menu-heading{padding-top:18px}}
+@media(max-width:350px){#songSelect{gap:4px;padding:0 4px;font-size:.82rem}#songSelect svg{width:16px;height:16px}}
+@media print{#songMenu{display:none!important}}
+#pitchToggle{flex-direction:column;gap:0}
+#pitchToggle svg{width:17px;height:17px}
+#pitchToggle[data-mode=low] svg{transform:rotate(180deg)}
+nav #pitchToggle[data-mode=low],nav #pitchToggle[data-mode=high]{background:var(--red);color:#fff;border-color:var(--red)}
+#pitchToggle .pitch-label{font-size:.67rem;font-weight:750;line-height:1.2}
+.capo-indicator{flex:0 0 49px;width:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;height:42px;white-space:nowrap;border:1px solid var(--border);border-radius:8px;color:var(--green);background:#fff;line-height:1.1}
+.capo-indicator small{font-size:.63rem;font-weight:650}
+.capo-indicator strong{font-size:1rem;font-weight:800}
+.no-chords #pitchToggle,.no-chords #currentCapo{display:none}
+.font-tool{flex-direction:column;gap:2px}
+.font-tool .type-icon{height:20px;transition:transform .15s}
+.font-tool[data-size="0"] .type-icon{transform:scale(.85)}
+.font-tool[data-size="1"] .type-icon{transform:scale(1.12)}
+.size-dots{display:flex;gap:3px}
+.size-dots i{display:block;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.23}
+.font-tool[data-size="0"] .size-dots i:nth-child(1),.font-tool[data-size="1"] .size-dots i:nth-child(2){opacity:1}
+main{max-width:760px;padding:0 18px 70px;margin:auto}
+article{padding:34px 0 32px;border-bottom:1px solid var(--border);scroll-margin-top:64px}
+h2{font-size:clamp(1.55rem,5.7vw,2.25rem);line-height:1.17;margin:0 0 20px}
+.verse{margin:0 0 27px;padding:0}.verse:last-child{margin-bottom:0}
+.verse-num{font-size:.77rem;letter-spacing:.08em;text-transform:uppercase;color:#62726a;font-weight:700;margin-bottom:6px}
+.line{display:block;font-size:var(--lyric-size);line-height:1.38;margin-bottom:4px}
+.chunk{display:inline-flex;flex-direction:column;vertical-align:bottom;white-space:pre-wrap;max-width:100%}
+.chord{font-family:system-ui,sans-serif;font-weight:800;color:var(--red);font-size:.83em;line-height:1.3;min-height:1.3em}
+.lyrics{white-space:pre-wrap}
+.word{display:inline-block;vertical-align:bottom;white-space:nowrap;max-width:100%}
+.word .chunk{vertical-align:bottom}.word .chord{white-space:nowrap}
+.no-chords .chord{display:none}.no-chords .chunk,.no-chords .word{display:inline}
+.no-chords .line{margin-bottom:5px}.no-chords .verse{margin-bottom:24px}
+footer{max-width:760px;margin:auto;padding:18px;color:#53685d;font-size:.9rem}
+@media(max-width:379px){main{padding-left:12px;padding-right:12px}nav{--tool-gap:4px;padding-left:9px;padding-right:9px}}
+@media(max-width:330px){nav{--tool-width:39px;--tool-gap:4px;padding-left:6px;padding-right:6px}.capo-indicator{flex-basis:45px;width:45px}}
+@media(prefers-reduced-motion:reduce){.font-tool .type-icon{transition:none}}
+@media print{header,nav,footer{display:none}body{background:white}article{break-before:page;border:0;padding:0}article:first-child{break-before:auto}main{max-width:none}.verse{break-inside:avoid}}
+#pitchToggle .pitch-middle{display:none}#pitchToggle[data-mode=normal] svg{display:none}#pitchToggle[data-mode=normal] .pitch-label{font-size:.73rem}
+nav .capo-indicator{padding:0;cursor:pointer;min-width:0}
+.piano-icon{display:none}
+#currentCapo[data-instrument=guitar][data-needs-capo=true]{background:#2563b4;color:#fff;border-color:#2563b4}
+#currentCapo[data-instrument=piano]{background:var(--green);color:#fff;border-color:var(--green)}
+#currentCapo[data-instrument=piano] .capo-label,#currentCapo[data-instrument=piano] #capoNumber{display:none}
+#currentCapo[data-instrument=piano] .piano-icon{display:block}
+
+
+#printSongs{display:none}
+.print-footer{display:flex;justify-content:center;padding:0 12px 36px}
+.print-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;min-height:48px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--green);font:inherit;font-weight:650;text-decoration:none}
+.print-button:hover,.print-button:focus-visible{background:#edf2ed}
+.print-button svg{flex:none}
+.print-song-info{display:none}
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{margin:0!important;padding:0!important;background:#fff!important;color:#000!important}
+  header,nav,footer,#songs,#songMenu,.snow-plane,#snowToggle{display:none!important}
+  #printSongs{display:block!important;max-width:none;color:#000;font-family:Arial,sans-serif}
+  .book-sheet{display:flex;width:296.9mm;height:209.9mm;break-after:page;page-break-after:always;break-inside:avoid;overflow:hidden}
+  .book-sheet:last-child{break-after:auto;page-break-after:auto}
+  .book-leaf{position:relative;width:50%;height:100%;flex:none;padding:11mm 13mm 19mm 16mm;overflow:hidden}
+  .book-leaf h2{font:700 19pt/1.12 Arial,sans-serif;letter-spacing:-.03em;margin:8mm 0 7mm;padding-bottom:2mm;border-bottom:.4pt solid #222}
+  .book-ornament{display:block;text-align:center;font:14pt/1 Arial,sans-serif}
+  .book-verse{position:relative;margin:0 0 3.8mm;font-size:12pt;line-height:15pt;break-inside:avoid}
+  .book-verse small{position:absolute;right:calc(100% + 2mm);top:0;font-size:8.5pt;color:#444;font-weight:bold}
+  .book-verse>div>div{white-space:pre-wrap}
+  .book-folio{position:absolute;bottom:5mm;left:0;right:0;text-align:center;font-size:8pt;color:#333}
+  .book-toc{list-style:none;padding:0;margin:0;font-size:12pt}
+  .book-toc li{display:flex;justify-content:space-between;gap:4mm;padding:3mm 0;border-bottom:.3pt solid #999}
+  .book-cover{height:100%;border:.6pt solid #000;text-align:center;padding:4mm 3mm;display:flex;flex-direction:column;justify-content:center;gap:4mm}
+  .book-cover h1{font:700 26pt/1.15 Arial,sans-serif;letter-spacing:-.035em;color:#000}
+  .book-cover p,.book-back p{font-size:12pt;margin:0}
+  .book-tree{font-size:50pt;line-height:1}
+  .book-back{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4mm}
+  .book-back h2{border:none;margin:0;padding:0;text-align:center}
+}
+
+#snowToggle{position:fixed;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:7;display:grid;place-items:center;width:54px;height:54px;padding:0;border:1px solid #d5dfdf;border-radius:50%;background:#fafcfbeF;color:#78959e;box-shadow:0 2px 10px #193d3215;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#snowToggle:hover{border-color:#9eb6bd}
+#snowToggle:focus-visible{outline:2px solid #548699;outline-offset:3px}
+#snowToggle[aria-pressed=true]{color:#fff;background:#3a7483;border-color:#3a7483;box-shadow:0 2px 12px #315d6a30}
+.snow-plane{position:fixed;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+#snowFarLayer,#snowBackLayer{z-index:1}
+#songs,header,.print-footer{position:relative;z-index:2}
+#songs,#songs article,#songs .verse,#songs .line,#songs .word,#songs .chunk,#songs .lyrics{background:transparent}
+#snowLayer,#snowNearLayer{z-index:6}
+.snow-plane[hidden]{display:none}
+.snowflake{position:absolute;top:-28px;left:var(--x);width:var(--size);height:var(--size);opacity:var(--opacity);background-image:url('snow-crystals.png');background-repeat:no-repeat;background-size:400% 400%;background-position:var(--sprite-x) var(--sprite-y);animation:gentle-snow var(--duration) var(--delay) linear infinite}
+@keyframes gentle-snow{0%{transform:translate3d(0,-12px,0) rotate(var(--angle))}25%{transform:translate3d(var(--drift),27vh,0) rotate(calc(var(--angle) + 90deg))}50%{transform:translate3d(0,54vh,0) rotate(calc(var(--angle) + 180deg))}75%{transform:translate3d(calc(-1 * var(--drift)),81vh,0) rotate(calc(var(--angle) + 270deg))}100%{transform:translate3d(0,110vh,0) rotate(calc(var(--angle) + 360deg))}}
+/* Tiny distant flakes don't need individual spin; the blur is baked into the sprite. */
+#snowFarLayer .snowflake:not(.storm-flake):not(.snow-resuming),#snowBackLayer .snowflake:not(.storm-flake):not(.snow-resuming){animation-name:distant-snow}
+@keyframes distant-snow{0%{transform:translate3d(0,-12px,0)}25%{transform:translate3d(var(--drift),27vh,0)}50%{transform:translate3d(0,54vh,0)}75%{transform:translate3d(calc(-1 * var(--drift)),81vh,0)}100%{transform:translate3d(0,110vh,0)}}
+.snow-plane .storm-flake{top:0;left:0;animation:none;opacity:0}
+.snow-plane .snow-resuming{top:0;left:0;animation:resume-snow var(--resume-time) linear both}
+@keyframes resume-snow{from{transform:translate3d(var(--resume-x),var(--resume-y),0)}to{transform:translate3d(var(--resume-end-x),var(--resume-end-y),0)}}
+#songs .storm-origin{opacity:0}
+#songs .storm-origin.returning{animation:letter-reappear 1.65s var(--return-delay,0s) ease-out both}
+.wind-letter{position:absolute;top:var(--letter-top);left:var(--letter-left);white-space:pre;line-height:1;pointer-events:none;transform-origin:center;animation:letter-gust var(--flight-time,2s) var(--letter-delay) linear both;will-change:transform}
+@keyframes letter-gust{
+ 0%{transform:translate3d(0,0,0) rotate(0);opacity:1}
+ 100%{transform:translate3d(var(--fly-x),var(--fly-y),0) rotate(var(--twist));opacity:1}
+}
+@keyframes letter-reappear{from{opacity:0}to{opacity:1}}
+@media print{#songs .storm-origin,#songs .storm-origin.returning{opacity:1;animation:none}.wind-letter{display:none!important}}
+
+/* A cheeky hand-drawn Samichlaus, with a wink as he peeks around the edge. */
+.santa-peek{position:absolute;right:-8px;top:clamp(72px,14vh,150px);width:clamp(172px,44vw,288px);aspect-ratio:1/1.08;filter:drop-shadow(0 5px 7px #203a3b40);transform-origin:70% 65%;animation:santa-peek 5.5s ease-in-out both}
+.santa-peek i{position:absolute;display:block}
+.santa-hat{z-index:5;left:16%;top:1%;width:72%;height:42%;background:linear-gradient(140deg,#e95846 5%,#bc2629 65%,#8d1825);border-radius:60% 45% 26% 20%/90% 90% 12% 12%;transform:rotate(-9deg);box-shadow:inset 7px 1px 0 #f77a5c55,inset -8px -8px 0 #841c2b22}
+.santa-hat::before{content:'';position:absolute;right:-3%;top:0;width:35%;height:55%;background:#bb292e;border-radius:0 85% 55% 0;transform:rotate(27deg)}
+.santa-pom{z-index:7;right:4%;top:3%;width:19%;aspect-ratio:1;background:radial-gradient(circle at 33% 28%,#fff,#eee9df 70%);border-radius:46% 54% 49% 51%;box-shadow:0 2px 3px #7f292a44}
+.santa-face{z-index:2;left:22%;top:29%;width:62%;height:55%;background:radial-gradient(ellipse at 45% 34%,#ffdaa9 12%,#f7b58a 70%,#db8b6c);border-radius:44% 43% 47% 46%;box-shadow:inset 0 3px 8px #b9745730}
+.santa-ear{z-index:1;top:46%;width:18%;height:20%;border-radius:50%;background:#edaa83;box-shadow:inset 0 0 0 4px #e89a76}
+.santa-ear.left{left:12%;transform:rotate(-16deg)}.santa-ear.right{right:8%;transform:rotate(16deg)}
+.santa-brim{z-index:6;left:13%;top:29%;width:80%;height:17%;border-radius:45% 45% 40% 42%/45% 45% 50% 50%;background:linear-gradient(#fffdf7,#f0eee8 75%,#e1e0d9);transform:rotate(-6deg);box-shadow:0 3px 2px #583a3025}
+.santa-beard{z-index:3;top:57%;left:12%;width:82%;height:42%;background:linear-gradient(130deg,#fffefa,#f7f4ed 60%,#e8e6df);border-radius:29% 28% 50% 51%/24% 24% 70% 74%;box-shadow:inset 0 -5px 8px #c8c6bb3d}
+.santa-beard::before,.santa-beard::after{content:'';position:absolute;top:15%;width:41%;height:66%;border-radius:50%;background:inherit}
+.santa-beard::before{left:-5%;transform:rotate(-18deg)}.santa-beard::after{right:-5%;transform:rotate(18deg)}
+.santa-eye{z-index:4;top:46%;width:13%;height:15%;border-radius:50%;background:#fffdf9;box-shadow:0 -2px 1px #af735a45;overflow:hidden;transform-origin:50% 65%}
+.santa-eye.left{left:31%;transform:rotate(-8deg)}.santa-eye.right{left:57%;transform:rotate(8deg);animation:santa-wink 5.5s ease-in-out both}
+.santa-eye::after{content:'';position:absolute;left:7%;top:20%;width:63%;height:61%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff 0 13%,#344c55 15% 100%)}
+.santa-brow{z-index:5;top:42%;width:15%;height:4.6%;border-radius:60%;background:#fff8ec}
+.santa-brow.left{left:30%;transform:rotate(-19deg)}.santa-brow.right{left:57%;transform:rotate(14deg)}
+.santa-cheek{z-index:4;top:56%;width:16%;height:10%;border-radius:50%;background:radial-gradient(ellipse,#e87f775c 20%,#ed928000 75%)}
+.santa-cheek.left{left:23%}.santa-cheek.right{right:18%}
+.santa-smile{z-index:4;top:69%;left:38%;width:26%;height:15%;background:#743336;border-radius:20% 20% 50% 50%/10% 10% 85% 85%;overflow:hidden;transform:rotate(-6deg)}
+.santa-smile::before{content:'';position:absolute;top:0;left:12%;width:76%;height:30%;border-radius:0 0 40% 40%;background:#fff}
+.santa-smile::after{content:'';position:absolute;bottom:-2%;left:30%;width:58%;height:40%;border-radius:50%;background:#e58382}
+.santa-moustache{z-index:5;top:61%;width:32%;height:13%;background:linear-gradient(10deg,#eee9e1,#fffef8);box-shadow:0 2px 2px #9a8b7c26}
+.santa-moustache.left{left:20%;border-radius:75% 20% 75% 20%;transform:rotate(-16deg)}.santa-moustache.right{left:49%;border-radius:20% 75% 20% 75%;transform:rotate(16deg)}
+.santa-nose{z-index:6;top:54%;left:42%;width:21%;height:13%;border-radius:50%;background:radial-gradient(ellipse at 35% 25%,#ffd1ae,#ee8a78 77%);box-shadow:0 2px 3px #a858492c;transform:rotate(-6deg)}
+@keyframes santa-wink{0%,37%,46%,100%{transform:rotate(8deg) scaleY(1)}40%,43%{transform:rotate(8deg) scaleY(.12)}}
+@keyframes santa-peek{0%,100%{transform:translateX(125%) rotate(-9deg)}20%,72%{transform:translateX(0) rotate(-10deg)}32%,58%{transform:translateX(0) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.snowflake,#snowFarLayer .snowflake,#snowBackLayer .snowflake{animation:none!important;will-change:auto}.snowflake{top:var(--still-y)}.santa-peek,.santa-eye.right{animation:none}#snowToggle{transition:none}}
+/* Glass ornament: foreground drop, then individual fragments bounce on the screen edge. */
+.ornament-drop{position:absolute;top:0;left:0;width:var(--ornament-size);height:var(--ornament-size);border-radius:50%;background:radial-gradient(ellipse at 28% 22%,#fff9 0 5%,#fff0 25%),radial-gradient(circle at 32% 28%,#ff8670 0%,#d62739 34%,#9b1530 74%,#601127 100%);box-shadow:inset -4px -8px 14px #520d2a73,inset 3px 3px 5px #ffedb93d,0 5px 12px #47202a40;will-change:transform}
+.ornament-drop::before{content:'';position:absolute;left:37%;top:-10%;width:26%;height:15%;border-radius:4px 4px 2px 2px;background:repeating-linear-gradient(90deg,#b18a39 0 9%,#efcd79 10% 23%,#caa248 24% 27%);box-shadow:0 1px 2px #703e251f}
+.ornament-drop::after{content:'';position:absolute;left:44%;top:-19%;width:12%;height:13%;border:2px solid #c9a34d;border-radius:50%;box-sizing:border-box}
+.ornament-decoration{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.ornament-decoration::before,.ornament-decoration::after{content:'';position:absolute;left:-12%;width:124%;height:24%;border-top:3px solid #f4ca68;border-bottom:2px solid #ffd98b88;border-radius:50%;transform:rotate(-13deg);top:36%}
+.ornament-decoration::after{top:54%;height:13%;border-top:1px solid #f8d891;border-bottom:0}
+.ornament-shard{position:absolute;top:0;left:0;width:var(--shard-size);height:var(--shard-height);background:linear-gradient(135deg,var(--shard-light),var(--shard-color) 50%,#741429);clip-path:polygon(0 20%,76% 0,100% 54%,48% 100%,12% 68%);will-change:transform,opacity}
+
+@media print{.snow-plane,#snowToggle{display:none!important}}
+/* Seven tiny Christmas surprises, all decorative and touch-through. */
+.snow-gag{position:absolute;pointer-events:none;user-select:none;-webkit-user-select:none}
+.snow-gag i{position:absolute;display:block}
+.gag-reindeer{left:-12px;bottom:-10px;width:clamp(145px,39vw,230px);aspect-ratio:1/1.15;filter:drop-shadow(0 5px 7px #3f352b40);animation:reindeer-peek 5.6s ease-in-out both}
+.reindeer-head{z-index:2;left:18%;top:32%;width:69%;height:63%;border-radius:47% 47% 48% 48%;background:radial-gradient(ellipse at 40% 25%,#e5b07a,#a4673e 75%);box-shadow:inset -7px -4px 8px #74482b32}
+.reindeer-ear{z-index:1;top:29%;width:30%;height:23%;border-radius:75% 10% 70% 15%;background:radial-gradient(ellipse,#e5ad8e 0 40%,#ac7048 46%)}
+.reindeer-ear.left{left:1%;transform:rotate(20deg)}.reindeer-ear.right{right:0;transform:scaleX(-1) rotate(20deg)}
+.reindeer-antler{z-index:1;top:0;width:29%;height:42%;background:#956747;clip-path:polygon(42% 100%,35% 60%,0 36%,0 20%,29% 39%,28% 4%,47% 0,51% 52%,76% 25%,94% 30%,59% 64%,68% 100%)}
+.reindeer-antler.left{left:20%;transform:rotate(-9deg)}.reindeer-antler.right{right:17%;transform:scaleX(-1) rotate(-9deg)}
+.reindeer-eye{z-index:3;top:49%;width:17%;height:18%;border-radius:50%;background:#fff8e9;box-shadow:0 -2px 2px #6e3e2440}.reindeer-eye.left{left:30%}.reindeer-eye.right{left:57%}
+.reindeer-eye::after{content:'';position:absolute;left:11%;top:24%;width:56%;height:58%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff 0 14%,#443025 17%)}
+.reindeer-muzzle{z-index:3;left:26%;top:67%;width:58%;height:26%;border-radius:50%;background:#f3cca1}
+.reindeer-nose{z-index:4;left:43%;top:70%;width:26%;height:18%;border-radius:50%;background:radial-gradient(circle at 33% 24%,#fff5bb,#f84647 27%,#cb1b32 70%);box-shadow:0 0 18px #ff504e99;animation:red-nose-pulse 1.1s ease-in-out infinite alternate}
+.reindeer-smile{z-index:4;top:85%;left:49%;width:17%;height:6%;border-radius:0 0 50% 50%;border-bottom:2px solid #794b35}
+.gag-nose-signal{left:11px;bottom:25px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#ff5148 0 18%,#f44e4970 38%,transparent 70%);filter:blur(1px);animation:nose-signal 1.1s both}
+@keyframes nose-signal{0%,100%{opacity:0}35%,65%{opacity:1}}
+@keyframes reindeer-peek{0%,12%,100%{transform:translate(-100%,82%) rotate(12deg)}31%,72%{transform:translate(0,0) rotate(10deg)}50%,64%{transform:translate(0,0) rotate(-4deg)}}
+@keyframes red-nose-pulse{from{box-shadow:0 0 9px #fa544d66}to{box-shadow:0 0 23px #fa544dbb}}
+.gag-snowball{left:var(--splat-x);top:var(--splat-y);width:clamp(132px,43vw,260px);aspect-ratio:1;border-radius:48% 52% 46% 54%;background:radial-gradient(circle at 25% 28%,#fff 0 15%,#eaf4f8 47%,#b8d0de 92%);box-shadow:inset -8px -6px 15px #8fb3c640,0 2px 8px #87aaba44;animation:snowball-approach .95s cubic-bezier(.58,.06,.84,.34) both}
+@keyframes snowball-approach{0%{transform:translate(-50%,-50%) scale(.04);opacity:0}20%{opacity:1}94%{transform:translate(-50%,-50%) scale(1.65);opacity:1}100%{transform:translate(-50%,-50%) scale(1.85);opacity:0}}
+.gag-glass-snow{inset:0;background:radial-gradient(ellipse at 8% 15%,#fff 0 8%,transparent 22%),radial-gradient(ellipse at 75% 25%,#fff 0 16%,transparent 38%),radial-gradient(ellipse at 32% 60%,#f8fcff 0 12%,transparent 32%),radial-gradient(ellipse at 93% 80%,#fff 0 11%,transparent 25%),radial-gradient(ellipse at 46% 94%,#fff 0 11%,transparent 32%),linear-gradient(135deg,#f8fcfe,#e5f0f5 45%,#f8fcfe 77%,#dcecf3);box-shadow:inset 0 0 30px #f9fdff;animation:glass-snow 4.9s .87s both}
+.gag-glass-snow::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 23% 37%,#fff9 0 4%,transparent 12%) 0 0/72px 75px,radial-gradient(circle at 73% 57%,#b0cbdc26 0 6%,transparent 18%) 0 0/98px 87px;opacity:.65}
+@keyframes glass-snow{0%{transform:scale(.15);opacity:0}5%{transform:scale(1.05);opacity:.58}13%,32%{transform:translateY(0);opacity:.54}55%{transform:translateY(12vh);opacity:.47}77%{transform:translateY(58vh);opacity:.34}100%{transform:translateY(108vh);opacity:0}}
+.gag-splat{left:var(--splat-x);top:var(--splat-y);width:clamp(120px,42vw,230px);aspect-ratio:1;animation:sliding-splat 4.9s .83s both;filter:drop-shadow(0 2px 3px #91b2c54d)}
+.gag-splat i{left:50%;top:50%;width:var(--blob-size);height:var(--blob-size);border-radius:47% 53% 48% 52%;background:radial-gradient(circle at 25% 20%,#fff 20%,#edf5f7 74%,#d6e6ee);transform:translate(calc(-50% + var(--blob-x)),calc(-50% + var(--blob-y))) rotate(var(--blob-rot))}
+.gag-splat::after{content:'';position:absolute;left:25%;top:57%;width:10%;height:35%;border-radius:24px;background:linear-gradient(#f8fcfd,#dcecf2);animation:snow-drip 4.9s .83s both;transform-origin:top}
+@keyframes sliding-splat{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}5%{opacity:.62;transform:translate(-50%,-50%) scale(1.2,.91)}13%,49%{opacity:.55;transform:translate(-50%,-50%) scale(1)}84%{opacity:.36;transform:translate(-50%,25vh) scale(.92,1.2)}100%{opacity:0;transform:translate(-50%,38vh) scale(.9,1.35)}}
+@keyframes snow-drip{0%,25%{transform:scaleY(.1)}80%,100%{transform:scaleY(1.6)}}
+.gag-snowman{bottom:10px;right:clamp(82px,12vw,135px);width:clamp(107px,30vw,164px);aspect-ratio:1/1.35;animation:snowman-life 7.2s both;filter:drop-shadow(0 2px 3px #86aaba44)}
+.snowman-body,.snowman-middle,.snowman-head{border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff,#f4f9fa 58%,#bfd8e4);box-shadow:inset -4px -4px 8px #91b3c32c}
+.snowman-body{bottom:0;left:0;width:100%;height:47%}.snowman-middle{bottom:35%;left:15%;width:70%;height:38%;z-index:1}.snowman-head{bottom:65%;left:24%;width:55%;height:33%;z-index:2}
+.snowman-eye{z-index:3;bottom:84%;width:6%;aspect-ratio:1;border-radius:50%;background:#353d43}.snowman-eye.left{left:38%}.snowman-eye.right{left:57%}
+.snowman-button{z-index:2;left:48%;width:6%;aspect-ratio:1;border-radius:50%;background:#45545b}.snowman-button.b1{bottom:55%}.snowman-button.b2{bottom:44%}
+.snowman-scarf{z-index:3;bottom:63%;left:18%;width:66%;height:8%;border-radius:8px;background:repeating-linear-gradient(100deg,#b82c3d 0 20%,#e75154 20% 28%);transform:rotate(-5deg)}
+.snowman-scarf::after{content:'';position:absolute;top:60%;right:8%;width:19%;height:280%;background:inherit;border-radius:0 0 5px 5px;transform:rotate(-8deg)}
+.snowman-hat{z-index:4;left:24%;bottom:94%;width:59%;height:5%;border-radius:3px;background:#26383e;transform:rotate(-6deg)}
+.snowman-hat::after{content:'';position:absolute;bottom:95%;left:18%;width:65%;height:450%;border-radius:5px 5px 0 0;background:linear-gradient(#25363e 65%,#ac2939 65% 83%,#25363e 83%)}
+.snowman-carrot{z-index:4;left:49%;bottom:76%;width:28%;height:7%;clip-path:polygon(0 0,100% 65%,0 100%);background:linear-gradient(#ffb342,#de722c);animation:carrot-drop 7.2s both}
+@keyframes snowman-life{0%,18%{opacity:0;transform:scale(.35);transform-origin:bottom}38%,85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.98)}}
+@keyframes carrot-drop{0%,56%{transform:translate(0,0)}64%{transform:translate(9px,25px) rotate(65deg)}76%,100%{transform:translate(34px,calc(clamp(107px,30vw,164px)*1.02)) rotate(110deg)}}
+.gag-gather-flake{left:var(--to-x);top:var(--to-y);width:var(--gather-size);height:var(--gather-size);border-radius:50%;background:#e3eef3;box-shadow:0 0 2px #adcedd;animation:gather-flake 2.3s var(--gather-delay) both}
+@keyframes gather-flake{0%{opacity:0;transform:translate(var(--from-x),var(--from-y))}12%{opacity:1}87%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(.6)}}
+.gag-sleigh{top:clamp(65px,25vh,210px);left:100%;width:clamp(285px,75vw,480px);height:clamp(90px,24vw,145px);animation:sleigh-race 4.6s linear both;filter:drop-shadow(0 4px 4px #43595833)}
+.sleigh-deer{position:absolute;top:6%;font-size:clamp(43px,12vw,76px);line-height:1;animation:deer-bob .35s ease-in-out infinite alternate}.sleigh-deer.d1{left:0}.sleigh-deer.d2{left:22%;animation-delay:-.15s}
+.sleigh-deer.d1::after{content:'';position:absolute;left:9%;top:25%;width:.12em;height:.12em;background:#e84b4c;box-shadow:0 0 5px #f74b4b;border-radius:50%}
+.sleigh-reins{z-index:-1;top:43%;left:17%;width:45%;height:18%;border-bottom:2px solid #9e774e;border-radius:50%;transform:rotate(-5deg)}
+.sleigh-driver{position:absolute;top:0;left:63%;font-size:clamp(40px,11vw,66px);line-height:1}
+.sleigh-carriage{top:40%;left:56%;width:34%;height:37%;background:linear-gradient(140deg,#e94d46,#9e2330);border-radius:12% 45% 40% 45%;border-top:4px solid #eac876;box-shadow:inset -4px -5px 8px #79142d65}
+.sleigh-carriage::after{content:'';position:absolute;left:-13%;width:115%;height:40%;bottom:-27%;border-bottom:4px solid #c7974b;border-left:4px solid #c7974b;border-radius:0 0 8px 24px}
+.sleigh-puff{right:0;top:62%;width:20%;height:30%;border-radius:50%;background:radial-gradient(ellipse,#f8fcfeaa,transparent 70%);filter:blur(4px);animation:puff .5s linear infinite}
+@keyframes sleigh-race{0%{transform:translate(0,20px) rotate(-4deg)}25%{transform:translate(calc(-25vw - 25%),-3px) rotate(-2deg)}50%{transform:translate(calc(-50vw - 50%),8px) rotate(2deg)}75%{transform:translate(calc(-75vw - 75%),-7px) rotate(-3deg)}100%{transform:translate(calc(-100vw - 105%),-20px) rotate(-4deg)}}
+@keyframes deer-bob{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-7px) rotate(4deg)}}
+@keyframes puff{from{opacity:.25;transform:scale(.7)}to{opacity:.85;transform:scale(1.3)}}
+.gag-icicles{left:0;right:0;top:100%;height:240px;overflow:visible}
+.gag-icicle{left:var(--icicle-x);top:0;width:var(--icicle-width);height:var(--icicle-length);background:linear-gradient(100deg,#a0c5d6b0,#faffffeb 38%,#c9e3edba 60%,#86b4c9a8);clip-path:polygon(0 0,100% 0,81% 32%,57% 100%,37% 60%);transform-origin:top;filter:drop-shadow(0 1px 2px #83a5b345);animation:icicle-grow 5.8s var(--icicle-delay) both}
+.gag-icicle.falling{animation:icicle-fall 5.8s both}
+@keyframes icicle-grow{0%{transform:scaleY(0);opacity:0}28%,78%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(.92);opacity:0}}
+@keyframes icicle-fall{0%{transform:scaleY(0);opacity:0}30%,53%{transform:scaleY(1);opacity:1}62%{transform:translateY(28px) rotate(3deg);opacity:1}86%,100%{transform:translateY(110vh) rotate(40deg);opacity:0}}
+.gag-stolen{visibility:hidden!important}
+.gag-elf{left:0;top:var(--elf-y);width:64px;height:83px;animation:elf-raid 6.5s ease-in-out both;filter:drop-shadow(0 3px 3px #35463a35)}
+.elf-head{z-index:2;left:17px;top:24px;width:32px;height:28px;border-radius:45%;background:#f2bb8e;color:#694b3f;text-align:center;font:700 12px/29px system-ui}
+.elf-hat{z-index:3;left:7px;top:0;width:48px;height:36px;background:linear-gradient(135deg,#39966a,#16613e);clip-path:polygon(0 100%,54% 0,100% 100%);transform:rotate(-12deg)}
+.elf-body{top:49px;left:16px;width:34px;height:26px;background:#b93948;border-radius:8px 8px 4px 4px;border-bottom:4px solid #8c2c37}
+.elf-boot{top:70px;width:17px;height:10px;background:#294b3c;border-radius:0 0 8px 8px;animation:elf-steps .21s infinite alternate}.elf-boot.left{left:12px}.elf-boot.right{left:34px;animation-delay:-.21s}
+.elf-chord{position:absolute;right:-9px;top:32px;min-width:29px;padding:1px 5px;border-radius:5px;background:#fff9e7;border:1px solid #e2d5bd;color:#a3382b;font:700 15px/1.5 system-ui;white-space:nowrap;animation:elf-loot 6.5s linear both}
+@keyframes elf-raid{0%{transform:translateX(calc(100vw + 85px)) rotate(-5deg)}21%{transform:translateX(var(--elf-x)) rotate(0)}34%,49%{transform:translateX(calc(100vw + 85px)) rotate(5deg)}73%,78%{transform:translateX(var(--elf-x)) rotate(0)}100%{transform:translateX(calc(100vw + 85px)) rotate(5deg)}}
+@keyframes elf-loot{0%,21%{opacity:0}22%,76%{opacity:1}77%,100%{opacity:0}}
+@keyframes elf-steps{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}
+.gag-lights{inset:5px;border:2px solid #41674d86;border-radius:24px;animation:light-frame 6.7s both}
+.gag-light{left:var(--lamp-x);top:var(--lamp-y);width:10px;height:17px;border-radius:45% 45% 48% 48%;background:radial-gradient(ellipse at 40% 35%,#fff6d6,var(--lamp-color) 65%);transform:rotate(var(--lamp-rot));box-shadow:0 0 12px var(--lamp-color);animation:light-blink 1.5s var(--lamp-delay) ease-in-out infinite alternate}
+.gag-light::before{content:'';position:absolute;top:-3px;left:2px;right:2px;height:5px;background:#46604d;border-radius:2px}
+@keyframes light-frame{0%,100%{opacity:0}9%,84%{opacity:.88}}
+@keyframes light-blink{from{opacity:.65;box-shadow:0 0 5px var(--lamp-color)}to{opacity:1;box-shadow:0 0 15px var(--lamp-color)}}
+@media print{.snow-gag{display:none!important}.gag-stolen{visibility:visible!important}}
+
+</style></head><body class="no-chords">
+<header><div class="inner"><h1>Weihnachtslieder</h1><span class="title-ornament" aria-hidden="true"><i></i><i></i><i></i></span></div></header><div id="snowFarLayer" class="snow-plane" aria-hidden="true" hidden></div><div id="snowBackLayer" class="snow-plane" aria-hidden="true" hidden></div><div id="snowLayer" class="snow-plane" aria-hidden="true" hidden></div><div id="snowNearLayer" class="snow-plane" aria-hidden="true" hidden></div>
+<nav aria-label="Liederheft einstellen"><div class="inner reading-controls"><div id="songPicker"><button id="songSelect" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="songMenu"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h8M19 8v10a2.5 2.5 0 1 1-2.5-2.5H19M19 8l3-1"/></svg><span>Liedauswahl</span></button></div><button id="pitchToggle" class="tool-icon" data-mode="normal" aria-label="Stimmlage Mittel. Hoch wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="pitch-arrow" d="M12 20V4m-6 6 6-6 6 6"/><path class="pitch-middle" d="M4 12h16m-4-4 4 4-4 4M8 8l-4 4 4 4"/></svg><span class="pitch-label">Mittel</span></button><button id="currentCapo" class="capo-indicator" data-instrument="guitar" aria-label="Capo für das aktuelle Lied. Auf Piano umschalten" aria-pressed="false"><small class="capo-label">Capo</small><strong id="capoNumber">–</strong><svg class="piano-icon" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 12v8M12 12v8M17 12v8"/><path d="M6 4h2v8H6zM11 4h2v8h-2zM16 4h2v8h-2z" fill="currentColor"/></svg></button><button id="toggle" class="tool-icon" aria-label="Akkorde einblenden" title="Akkorde einblenden" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg></button><button id="fontSize" class="tool-icon font-tool" aria-label="Schriftgrösse wechseln" title="Schriftgrösse wechseln" data-size="0"><svg class="type-icon" viewBox="0 0 24 20" width="24" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m2 17 5-13 5 13M4 12h6M15 10c2-2 6-1 6 2v5m0-4c-4-2-7 1-5 3 1 2 4 1 5 0"/></svg><span class="size-dots" aria-hidden="true"><i></i><i></i></span></button></div></nav>
+<dialog id="songMenu" aria-labelledby="songMenuTitle"><div class="song-menu-heading"><h2 id="songMenuTitle">Liedauswahl</h2><button id="closeSongMenu" type="button" aria-label="Liedauswahl schliessen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="songMenuList"></div></dialog><main id="songs"></main><footer class="print-footer"><a class="print-button" href="Weihnachtslieder-A5-Broschuere.pdf" target="_blank" rel="noopener" aria-label="Gesangs-Liederheft als A5-Broschüre zum Drucken öffnen"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M7 14h10v7H7z"/></svg>Liederheft drucken</a></footer><div id="printSongs" aria-hidden="true"><div class="book-sheet"><section class="book-leaf book-back"><div class="book-back"><span class="book-ornament" aria-hidden="true">✧</span><h2>Frohe Weihnachten</h2><span class="book-ornament" aria-hidden="true">✧</span></div></section><section class="book-leaf book-cover"><div class="book-cover"><span class="book-ornament" aria-hidden="true">✧</span><div class="book-tree" aria-hidden="true">☆</div><h1>Weihnachtslieder</h1><p>Zum gemeinsamen Singen</p><p>12 Weihnachtslieder</p><span class="book-ornament" aria-hidden="true">✧</span></div></section></div><div class="book-sheet"><section class="book-leaf book-index"><span class="book-ornament" aria-hidden="true">✧</span><h2>Liedverzeichnis</h2><ol class="book-toc"><li><span>1. O du fröhliche</span><span>3</span></li><li><span>2. Leise rieselt der Schnee</span><span>4</span></li><li><span>3. O Tannenbaum</span><span>5</span></li><li><span>4. Ihr Kinderlein kommet</span><span>6</span></li><li><span>5. Kommet, ihr Hirten</span><span>7</span></li><li><span>6. Joy to the World</span><span>8</span></li><li><span>7. Tochter Zion</span><span>9</span></li><li><span>8. Macht hoch die Tür</span><span>10</span></li><li><span>9. Herbei, o ihr Gläubigen</span><span>12</span></li><li><span>10. Es ist ein Ros entsprungen</span><span>13</span></li><li><span>11. O Holy Night</span><span>14</span></li><li><span>12. Stille Nacht</span><span>15</span></li></ol><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>2</div></section><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>12. Stille Nacht</h2><div class="book-verse"><small>1</small><div><div>Stille Nacht, heilige Nacht!</div><div>Alles schläft; einsam wacht</div><div>nur das traute hochheilige Paar,</div><div>holder Knabe im lockigen Haar,</div><div>schlaf in himmlischer Ruh,</div><div>schlaf in himmlischer Ruh.</div></div></div><div class="book-verse"><small>2</small><div><div>Stille Nacht, heilige Nacht!</div><div>Gottes Sohn, o wie lacht</div><div>Lieb aus deinem göttlichen Mund,</div><div>da uns schlägt die rettende Stund,</div><div>Christ, in deiner Geburt,</div><div>Christ, in deiner Geburt.</div></div></div><div class="book-verse"><small>3</small><div><div>Stille Nacht, heilige Nacht!</div><div>Hirten erst kundgemacht</div><div>durch der Engel Halleluja,</div><div>tönt es laut von fern und nah:</div><div>Christ, der Retter ist da,</div><div>Christ, der Retter ist da.</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>15</div></section></div><div class="book-sheet"><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>11. O Holy Night</h2><div class="book-verse"><small>1</small><div><div>O holy night, the stars are brightly shining,</div><div>It is the night of our dear Saviour’s birth.</div><div>Long lay the world in sin and error pining,</div><div>Till He appeared and the soul felt its worth.</div><div>A thrill of hope, the weary world rejoices,</div><div>For yonder breaks a new and glorious morn.</div><div>Fall on your knees, O hear the angel voices!</div><div>O night divine, O night when Christ was born!</div><div>O night divine, O night, O night divine!</div></div></div><div class="book-verse"><small>2</small><div><div>Truly He taught us to love one another;</div><div>His law is love and His gospel is peace.</div><div>Chains shall He break, for the slave is our brother,</div><div>And in His name all oppression shall cease.</div><div>Sweet hymns of joy in grateful chorus raise we;</div><div>Let all within us praise His holy name.</div><div>Christ is the Lord! O praise His name forever!</div><div>His power and glory evermore proclaim!</div><div>His power and glory evermore proclaim!</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>14</div></section><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>1. O du fröhliche</h2><div class="book-verse"><small>1</small><div><div>O du fröhliche, o du selige,</div><div>gnadenbringende Weihnachtszeit!</div><div>Welt ging verloren,</div><div>Christ ist geboren:</div><div>Freue, freue dich, o Christenheit!</div></div></div><div class="book-verse"><small>2</small><div><div>O du fröhliche, o du selige,</div><div>gnadenbringende Weihnachtszeit!</div><div>Christ ist erschienen,</div><div>uns zu versöhnen:</div><div>Freue, freue dich, o Christenheit!</div></div></div><div class="book-verse"><small>3</small><div><div>O du fröhliche, o du selige,</div><div>gnadenbringende Weihnachtszeit!</div><div>Himmlische Heere</div><div>jauchzen dir Ehre:</div><div>Freue, freue dich, o Christenheit!</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>3</div></section></div><div class="book-sheet"><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>2. Leise rieselt der Schnee</h2><div class="book-verse"><small>1</small><div><div>Leise rieselt der Schnee,</div><div>still und starr ruht der See,</div><div>weihnachtlich glänzet der Wald:</div><div>Freue dich, Christkind kommt bald!</div></div></div><div class="book-verse"><small>2</small><div><div>In den Herzen ist’s warm,</div><div>still schweigt Kummer und Harm,</div><div>Sorge des Lebens verhallt:</div><div>Freue dich, Christkind kommt bald!</div></div></div><div class="book-verse"><small>3</small><div><div>Bald ist heilige Nacht,</div><div>Chor der Engel erwacht,</div><div>hört nur, wie lieblich es schallt:</div><div>Freue dich, Christkind kommt bald!</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>4</div></section><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>10. Es ist ein Ros entsprungen</h2><div class="book-verse"><small>1</small><div><div>Es ist ein Ros entsprungen</div><div>aus einer Wurzel zart,</div><div>wie uns die Alten sungen,</div><div>von Jesse kam die Art</div><div>und hat ein Blümlein bracht</div><div>mitten im kalten Winter,</div><div>wohl zu der halben Nacht.</div></div></div><div class="book-verse"><small>2</small><div><div>Das Röslein, das ich meine,</div><div>davon Jesaias sagt,</div><div>Maria ist’s, die Reine,</div><div>die uns das Blümlein bracht.</div><div>Aus Gottes ewgen Rat</div><div>hat sie ein Kind geboren</div><div>wohl zu der halben Nacht.</div></div></div><div class="book-verse"><small>3</small><div><div>Das Blümelein so kleine,</div><div>das duftet uns so süss,</div><div>mit seinem hellen Scheine</div><div>vertreibt’s die Finsternis.</div><div>Wahr Mensch und wahrer Gott,</div><div>hilft uns aus allem Leide,</div><div>rettet von Sünd und Tod.</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>13</div></section></div><div class="book-sheet"><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>9. Herbei, o ihr Gläubigen</h2><div class="book-verse"><small>1</small><div><div>Herbei, o ihr Gläubigen,</div><div>fröhlich triumphieret,</div><div>o kommet, o kommet nach Bethlehem!</div><div>Sehet das Kindlein, uns zum Heil geboren!</div><div>O lasset uns anbeten,</div><div>o lasset uns anbeten,</div><div>o lasset uns anbeten</div><div>den König, den Herrn!</div></div></div><div class="book-verse"><small>2</small><div><div>Du König der Ehren,</div><div>Herrscher der Heerscharen,</div><div>verschmähst nicht, zu ruhn in Mariens Schoss.</div><div>Gott, wahrer Gott, von Ewigkeit geboren!</div><div>O lasset uns anbeten,</div><div>o lasset uns anbeten,</div><div>o lasset uns anbeten</div><div>den König, den Herrn!</div></div></div><div class="book-verse"><small>3</small><div><div>Kommt, singet dem Herren,</div><div>singt, ihr Engelchöre!</div><div>Frohlocket, frohlocket, ihr Seligen:</div><div>Ehre sei Gott im Himmel und auf Erden!</div><div>O lasset uns anbeten,</div><div>o lasset uns anbeten,</div><div>o lasset uns anbeten</div><div>den König, den Herrn!</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>12</div></section><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>3. O Tannenbaum</h2><div class="book-verse"><small>1</small><div><div>O Tannenbaum, o Tannenbaum,</div><div>wie grün sind deine Blätter!</div><div>Du grünst nicht nur zur Sommerzeit,</div><div>nein, auch im Winter, wenn es schneit.</div><div>O Tannenbaum, o Tannenbaum,</div><div>wie grün sind deine Blätter!</div></div></div><div class="book-verse"><small>2</small><div><div>O Tannenbaum, o Tannenbaum,</div><div>du kannst mir sehr gefallen!</div><div>Wie oft hat schon zur Winterszeit</div><div>ein Baum von dir mich hoch erfreut!</div><div>O Tannenbaum, o Tannenbaum,</div><div>du kannst mir sehr gefallen!</div></div></div><div class="book-verse"><small>3</small><div><div>O Tannenbaum, o Tannenbaum,</div><div>dein Kleid will mich was lehren:</div><div>Die Hoffnung und Beständigkeit</div><div>gibt Mut und Kraft zu jeder Zeit!</div><div>O Tannenbaum, o Tannenbaum,</div><div>dein Kleid will mich was lehren!</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>5</div></section></div><div class="book-sheet"><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>4. Ihr Kinderlein kommet</h2><div class="book-verse"><small>1</small><div><div>Ihr Kinderlein, kommet, o kommet doch all!</div><div>Zur Krippe her kommet in Bethlehems Stall.</div><div>Und seht, was in dieser hochheiligen Nacht</div><div>der Vater im Himmel für Freude uns macht.</div></div></div><div class="book-verse"><small>2</small><div><div>O seht in der Krippe im nächtlichen Stall,</div><div>seht hier bei des Lichtes hellglänzendem Strahl,</div><div>in reinliche Windeln das himmlische Kind,</div><div>viel schöner und holder, als Engelein sind.</div></div></div><div class="book-verse"><small>3</small><div><div>Da liegt es, ihr Kinder, auf Heu und auf Stroh,</div><div>Maria und Josef betrachten es froh;</div><div>die redlichen Hirten knien betend davor,</div><div>hoch oben schwebt jubelnd der Engelein Chor.</div></div></div><div class="book-verse"><small>4</small><div><div>O beugt wie die Hirten anbetend die Knie,</div><div>erhebet die Händchen und betet wie sie!</div><div>Stimmt freudig, ihr Kinder, wer soll sich nicht freun?</div><div>Stimmt freudig zum Jubel der Engelein ein!</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>6</div></section><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>8. Macht hoch die Tür (Fortsetzung)</h2><div class="book-verse"><small>4</small><div><div>Macht hoch die Tür, die Tor macht weit,</div><div>eur Herz zum Tempel zubereit.</div><div>Die Zweiglein der Gottseligkeit</div><div>steckt auf mit Andacht, Lust und Freud;</div><div>so kommt der König auch zu euch,</div><div>ja Heil und Leben mit zugleich.</div><div>Gelobet sei mein Gott,</div><div>voll Rat, voll Tat, voll Gnad.</div></div></div><div class="book-verse"><small>5</small><div><div>Komm, o mein Heiland Jesu Christ,</div><div>meins Herzens Tür dir offen ist.</div><div>Ach zieh mit deiner Gnade ein,</div><div>dein Freundlichkeit auch uns erschein.</div><div>Dein heilger Geist uns führ und leit</div><div>den Weg zur ewgen Seligkeit.</div><div>Dem Namen dein, o Herr,</div><div>sei ewig Preis und Ehr.</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>11</div></section></div><div class="book-sheet"><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>8. Macht hoch die Tür</h2><div class="book-verse"><small>1</small><div><div>Macht hoch die Tür, die Tor macht weit,</div><div>es kommt der Herr der Herrlichkeit,</div><div>ein König aller Königreich,</div><div>ein Heiland aller Welt zugleich,</div><div>der Heil und Leben mit sich bringt;</div><div>derhalben jauchzt, mit Freuden singt:</div><div>Gelobet sei mein Gott,</div><div>mein Schöpfer reich von Rat.</div></div></div><div class="book-verse"><small>2</small><div><div>Er ist gerecht, ein Helfer wert,</div><div>Sanftmütigkeit ist sein Gefährt,</div><div>sein Königskron ist Heiligkeit,</div><div>sein Zepter ist Barmherzigkeit;</div><div>all unsre Not zum End er bringt,</div><div>derhalben jauchzt, mit Freuden singt:</div><div>Gelobet sei mein Gott,</div><div>mein Heiland gross von Tat.</div></div></div><div class="book-verse"><small>3</small><div><div>O wohl dem Land, o wohl der Stadt,</div><div>so diesen König bei sich hat.</div><div>Wohl allen Herzen insgemein,</div><div>da dieser König ziehet ein.</div><div>Er ist die rechte Freudensonn,</div><div>bringt mit sich lauter Freud und Wonn.</div><div>Gelobet sei mein Gott,</div><div>mein Tröster früh und spat.</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>10</div></section><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>5. Kommet, ihr Hirten</h2><div class="book-verse"><small>1</small><div><div>Kommet, ihr Hirten, ihr Männer und Fraun,</div><div>kommet, das liebliche Kindlein zu schaun!</div><div>Christus, der Herr ist heute geboren,</div><div>den Gott zum Heiland euch hat erkoren.</div><div>Fürchtet euch nicht!</div></div></div><div class="book-verse"><small>2</small><div><div>Lasset uns sehen in Bethlehems Stall,</div><div>was uns verheissen der himmlische Schall!</div><div>Was wir dort finden, lasset uns künden,</div><div>lasset uns preisen mit frommen Weisen!</div><div>Halleluja!</div></div></div><div class="book-verse"><small>3</small><div><div>Wahrlich, die Engel verkündigen heut</div><div>Bethlehems Hirtenvolk gar grosse Freud:</div><div>Nun soll es werden Friede auf Erden,</div><div>den Menschen allen ein Wohlgefallen.</div><div>Ehre sei Gott!</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>7</div></section></div><div class="book-sheet"><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>6. Joy to the World</h2><div class="book-verse"><small>1</small><div><div>Joy to the world, the Lord is come!</div><div>Let earth receive her King;</div><div>Let every heart prepare Him room,</div><div>And heaven and nature sing,</div><div>And heaven and nature sing,</div><div>And heaven, and heaven and nature sing.</div></div></div><div class="book-verse"><small>2</small><div><div>Joy to the earth, the Saviour reigns!</div><div>Let men their songs employ;</div><div>While fields and floods, rocks, hills and plains</div><div>Repeat the sounding joy,</div><div>Repeat the sounding joy,</div><div>Repeat, repeat the sounding joy.</div></div></div><div class="book-verse"><small>3</small><div><div>No more let sins and sorrows grow,</div><div>Nor thorns infest the ground;</div><div>He comes to make His blessings flow</div><div>Far as the curse is found,</div><div>Far as the curse is found,</div><div>Far as, far as the curse is found.</div></div></div><div class="book-verse"><small>4</small><div><div>He rules the world with truth and grace,</div><div>And makes the nations prove</div><div>The glories of His righteousness,</div><div>And wonders of His love,</div><div>And wonders of His love,</div><div>And wonders, wonders of His love.</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>8</div></section><section class="book-leaf book-song"><span class="book-ornament" aria-hidden="true">✧</span><h2>7. Tochter Zion</h2><div class="book-verse"><small>1</small><div><div>Tochter Zion, freue dich,</div><div>jauchze laut, Jerusalem!</div><div>Sieh, dein König kommt zu dir,</div><div>ja, er kommt, der Friedefürst.</div><div>Tochter Zion, freue dich,</div><div>jauchze laut, Jerusalem!</div></div></div><div class="book-verse"><small>2</small><div><div>Hosianna, Davids Sohn,</div><div>sei gesegnet deinem Volk!</div><div>Gründe nun dein ewges Reich,</div><div>Hosianna in der Höh!</div><div>Hosianna, Davids Sohn,</div><div>sei gesegnet deinem Volk!</div></div></div><div class="book-verse"><small>3</small><div><div>Hosianna, Davids Sohn,</div><div>sei gegrüsset, König mild!</div><div>Ewig steht dein Friedensthron,</div><div>du des ewgen Vaters Kind.</div><div>Hosianna, Davids Sohn,</div><div>sei gegrüsset, König mild!</div></div></div><div class="book-folio"><span class="book-ornament" aria-hidden="true">✧</span>9</div></section></div></div>
+<button id="snowToggle" type="button" aria-label="Schneefall einschalten" aria-pressed="false" title="Schneefall einschalten"><svg viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.5l4-1-.9-4M17.4 18.5l-.9-4 4-1M3.5 13.5l4 1-.9 4M17.4 5.5l-.9 4 4 1"/></svg></button>
+<script>
+const songs=[
+{title:'O du fröhliche',shapes:'D-Dur',capo:'Ohne Capo',key:'D-Dur',high:'D5',verses:[
+['[D]O [G]du [D]fröhliche, [D]o [G]du [D]selige,','[D]gna[A7]den[Bm]bringende [A]Weih[E7]nachts[A]zeit!','[A]Welt ging ver[A7]loren,','[D]Christ ist ge[D]boren:','[D]Freu[G]e, [D]freue [Em]dich, o [D]Chris[A7]ten[D]heit!'],
+['[D]O [G]du [D]fröhliche, [D]o [G]du [D]selige,','[D]gna[A7]den[Bm]bringende [A]Weih[E7]nachts[A]zeit!','[A]Christ ist er[A7]schienen,','[D]uns zu ver[D]söhnen:','[D]Freu[G]e, [D]freue [Em]dich, o [D]Chris[A7]ten[D]heit!'],
+['[D]O [G]du [D]fröhliche, [D]o [G]du [D]selige,','[D]gna[A7]den[Bm]bringende [A]Weih[E7]nachts[A]zeit!','[A]Himmlische [A7]Heere','[D]jauchzen dir [D]Ehre:','[D]Freu[G]e, [D]freue [Em]dich, o [D]Chris[A7]ten[D]heit!']]},
+{title:'Stille Nacht',shapes:'G-Dur',capo:'Capo 2',key:'A-Dur',high:'D5',verses:[
+['[G]Stille Nacht, heilige Nacht!','[D]Alles schläft; [G]einsam wacht','[C]nur das traute hoch[G]heilige Paar,','[C]holder Knabe im [G]lockigen Haar,','[D]schlaf in himmlischer [G]Ruh,','[G]schlaf in [D]himmlischer [G]Ruh.'],
+['[G]Stille Nacht, heilige Nacht!','[D]Gottes Sohn, [G]o wie lacht','[C]Lieb aus deinem [G]göttlichen Mund,','[C]da uns schlägt die [G]rettende Stund,','[D]Christ, in deiner Ge[G]burt,','[G]Christ, in [D]deiner Ge[G]burt.'],
+['[G]Stille Nacht, heilige Nacht!','[D]Hirten erst [G]kundgemacht','[C]durch der Engel Halle[G]luja,','[C]tönt es laut von [G]fern und nah:','[D]Christ, der Retter ist [G]da,','[G]Christ, der [D]Retter ist [G]da.']]},
+{title:'Leise rieselt der Schnee',shapes:'G-Dur',capo:'Capo 2',key:'A-Dur',high:'D5',verses:[
+['[G]Leise [D]rieselt der [G]Schnee,','[C]still und starr ruht der [G]See,','[Am]weihnachtlich [D]glänzet der [Em]Wald:','[Am]Freue dich, [D]Christkind kommt [G]bald!'],
+['[G]In den [D]Herzen ist’s [G]warm,','[C]still schweigt Kummer und [G]Harm,','[Am]Sorge des [D]Lebens ver[Em]hallt:','[Am]Freue dich, [D]Christkind kommt [G]bald!'],
+['[G]Bald ist [D]heilige [G]Nacht,','[C]Chor der Engel er[G]wacht,','[Am]hört nur, wie [D]lieblich es [Em]schallt:','[Am]Freue dich, [D]Christkind kommt [G]bald!']]},
+{title:'Herbei, o ihr Gläubigen',shapes:'G-Dur',capo:'Ohne Capo',key:'G-Dur',high:'D5',verses:[
+['[G]Herbei, o ihr [D]Gläubigen,','[G]fröhlich [D]triumphieret,','o [Em]kommet, o [D]kommet nach [A7]Bethle[D]hem!','[G]Sehet das [C]Kind[G]lein, [Am]uns zum [Em]Heil ge[D]boren!','O [G]lasset uns anbeten,','o [G]lasset uns anbe[D]ten,','o [C]lasset uns an[D7]be[Em]ten','[C]den [G]Kö[D]nig, den [G]Herrn!'],
+['[G]Du König der [D]Ehren,','[G]Herrscher [D]der Heerscharen,','ver[Em]schmähst nicht, zu [D]ruhn in Ma[A7]riens [D]Schoss.','[G]Gott, wahrer [C]Gott, [G]von [Am]Ewig[Em]keit ge[D]boren!','O [G]lasset uns anbeten,','o [G]lasset uns anbe[D]ten,','o [C]lasset uns an[D7]be[Em]ten','[C]den [G]Kö[D]nig, den [G]Herrn!'],
+['[G]Kommt, singet dem [D]Herren,','[G]singt, ihr [D]Engelchöre!','Froh[Em]locket, froh[D]locket, ihr [A7]Seli[D]gen:','[G]Ehre sei [C]Gott [G]im [Am]Himmel [Em]und auf [D]Erden!','O [G]lasset uns anbeten,','o [G]lasset uns anbe[D]ten,','o [C]lasset uns an[D7]be[Em]ten','[C]den [G]Kö[D]nig, den [G]Herrn!']]},
+{title:'Joy to the World',shapes:'C-Dur',capo:'Ohne Capo',key:'C-Dur',high:'C5',verses:[
+['[C]Joy to the world, the [G]Lord is [C]come!','Let [F]earth re[G]ceive her [C]King;','Let [C]every heart prepare Him room,','[C]And heaven and nature sing,','And [G]heaven and nature sing,','And [C]heaven, [G]and [C]heaven and [G7]nature [C]sing.'],
+['[C]Joy to the earth, the [G]Saviour [C]reigns!','Let [F]men their [G]songs em[C]ploy;','While [C]fields and floods, rocks, hills and plains','[C]Repeat the sounding joy,','Re[G]peat the sounding joy,','Re[C]peat, [G]re[C]peat the [G7]sounding [C]joy.'],
+['[C]No more let sins and [G]sorrows [C]grow,','Nor [F]thorns in[G]fest the [C]ground;','He [C]comes to make His blessings flow','[C]Far as the curse is found,','Far [G]as the curse is found,','Far [C]as, [G]far [C]as the [G7]curse is [C]found.'],
+['[C]He rules the world with [G]truth and [C]grace,','And [F]makes the [G]nations [C]prove','The [C]glories of His righteousness,','[C]And wonders of His love,','And [G]wonders of His love,','And [C]wonders, [G]won[C]ders [G7]of His [C]love.']]},
+{title:'O Holy Night',shapes:'C-Dur',capo:'Ohne Capo',key:'C-Dur',high:'E5',verses:[
+['[C]O holy night, the [F]stars are brightly [C]shining,','It is the night of our [G7]dear Saviour’s [C]birth.','[C]Long lay the world in [F]sin and error [C]pining,','Till He ap[Em]peared and the [B7]soul felt its [Em]worth.','A [G]thrill of hope, the [C]weary world rejoices,','For [G]yonder breaks a [C]new and glorious morn.','[Am]Fall on your [Em]knees, O [Dm]hear the angel [Am]voices!','O [C]night [G7]di[C]vine, [F]O [C]night [G7]when Christ was [C]born!','O [G/B]night di[C]vine,[F] O [C]night, [G7]O night di[C]vine!'],
+['[C]Truly He taught us to [F]love one a[C]nother;','His law is love and His [G7]gospel is [C]peace.','[C]Chains shall He break, for the [F]slave is our [C]brother,','And in His [Em]name all op[B7]pression shall [Em]cease.','Sweet [G]hymns of joy in [C]grateful chorus raise we;','Let [G]all within us [C]praise His holy name.','[Am]Christ is the [Em]Lord! O [Dm]praise His name for[Am]ever!','His [C]power and [G7]glory [C]e[F]ver[C]more [G7]pro[C]claim!','His [G/B]power and [C]glory[F] ever[C]more [G7]pro[C]claim!']]},
+{"title":"Tochter Zion","shapes":"D-Dur","capo":"Ohne Capo","key":"D-Dur","high":"D5","verses":[["[D]Toch[D/F#]ter [D]Zion, [A]freu[D]e [A]dich,","[D]jauchze laut, Je[A]rusa[D]lem!","[D]Sieh, dein [A]Kö[Bm]nig [Em]kommt [Bm]zu [F#7]dir,","[Bm]ja, er [E7/G#]kommt, [E7]der [F#m]Frie[E7]de[A]fürst.","[D]Toch[D/F#]ter [D]Zion, [A]freu[D]e [A]dich,","[D]jauchze laut, Je[A]rusa[D]lem!"],["[D]Ho[D/F#]si[D]anna, [A]Da[D]vids [A]Sohn,","[D]sei gesegnet [A]deinem [D]Volk!","[D]Gründe [A]nun [Bm]dein [Em]ew[Bm]ges [F#7]Reich,","[Bm]Hosi[E7/G#]an[E7]na [F#m]in [E7]der [A]Höh!","[D]Ho[D/F#]si[D]anna, [A]Da[D]vids [A]Sohn,","[D]sei gesegnet [A]deinem [D]Volk!"],["[D]Ho[D/F#]si[D]anna, [A]Da[D]vids [A]Sohn,","[D]sei gegrüsset, [A]König [D]mild!","[D]Ewig [A]steht [Bm]dein [Em]Frie[Bm]dens[F#7]thron,","[Bm]du des [E7/G#]ew[E7]gen [F#m]Va[E7]ters [A]Kind.","[D]Ho[D/F#]si[D]anna, [A]Da[D]vids [A]Sohn,","[D]sei gegrüsset, [A]König [D]mild!"]]},
+{"title":"Kommet, ihr Hirten","shapes":"G-Dur","capo":"Ohne Capo","key":"G-Dur","high":"E5","verses":[["[G]Kommet, [C]ihr [G]Hirten, [C]ihr [G]Männer [D]und [G]Fraun,","[G]kommet, [C]das [G]liebli[C]che [G]Kindlein [D]zu [G]schaun!","[G]Christus, der Herr ist heute ge[D]boren,","[G]den Gott zum Heiland euch hat er[D]koren.","[G]Fürchtet [D]euch [G]nicht!"],["[G]Lasset [C]uns [G]sehen [C]in [G]Bethle[D]hems [G]Stall,","[G]was uns [C]ver[G]heissen [C]der [G]himmli[D]sche [G]Schall!","[G]Was wir dort finden, lasset uns [D]künden,","[G]lasset uns preisen mit frommen [D]Weisen!","[G]Halle[D]lu[G]ja!"],["[G]Wahrlich, [C]die [G]Engel [C]ver[G]kündi[D]gen [G]heut","[G]Bethle[C]hems [G]Hirten[C]volk [G]gar gros[D]se [G]Freud:","[G]Nun soll es werden Friede auf [D]Erden,","[G]den Menschen allen ein Wohlge[D]fallen.","[G]Ehre [D]sei [G]Gott!"]]},
+{"title":"Es ist ein Ros entsprungen","shapes":"G-Dur","capo":"Ohne Capo","key":"G-Dur","high":"E5","verses":[["[G]Es ist ein [C]Ros [G]ent[D]sprun[Em]gen","[C]aus [G]ei[D]ner [Em]Wur[D]zel [G]zart,","[G]wie uns die [C]Al[G]ten [D]sun[Em]gen,","[C]von [G]Jes[D]se [Em]kam [D]die [G]Art","[G]und [Am]hat [Bm]ein [G]Blüm[A]lein [D]bracht","[G]mitten im [C]kal[G]ten [D]Win[Em]ter,","[C]wohl [G]zu [D]der [Em]hal[D]ben [G]Nacht."],["[G]Das Röslein, [C]das [G]ich [D]mei[Em]ne,","[C]da[G]von [D]Je[Em]sai[D]as [G]sagt,","[G]Maria [C]ist’s, [G]die [D]Rei[Em]ne,","[C]die [G]uns [D]das [Em]Blüm[D]lein [G]bracht.","[G]Aus [Am]Got[Bm]tes [G]ew[A]gen [D]Rat","[G]hat sie ein [C]Kind [G]ge[D]bo[Em]ren","[C]wohl [G]zu [D]der [Em]hal[D]ben [G]Nacht."],["[G]Das Blüme[C]lein [G]so [D]klei[Em]ne,","[C]das [G]duf[D]tet [Em]uns [D]so [G]süss,","[G]mit seinem [C]hel[G]len [D]Schei[Em]ne","[C]ver[G]treibt’s [D]die [Em]Fins[D]ter[G]nis.","[G]Wahr [Am]Mensch [Bm]und [G]wah[A]rer [D]Gott,","[G]hilft uns aus [C]al[G]lem [D]Lei[Em]de,","[C]ret[G]tet [D]von [Em]Sünd [D]und [G]Tod."]]},
+{"title":"O Tannenbaum","shapes":"G-Dur","capo":"Ohne Capo","key":"G-Dur","high":"E5","verses":[["O [G]Tannenbaum, o Tannenbaum,","wie [D7]grün sind deine Blät[G]ter!","Du [G]grünst nicht [C]nur zur [G]Sommer[Am]zeit,","nein, auch im [D7]Winter, wenn es [G]schneit.","O [G]Tannenbaum, o Tannenbaum,","wie [D7]grün sind deine Blät[G]ter!"],["O [G]Tannenbaum, o Tannenbaum,","du [D7]kannst mir sehr ge[G]fallen!","Wie [G]oft hat [C]schon zur [G]Winters[Am]zeit","ein Baum von [D7]dir mich hoch er[G]freut!","O [G]Tannenbaum, o Tannenbaum,","du [D7]kannst mir sehr ge[G]fallen!"],["O [G]Tannenbaum, o Tannenbaum,","dein [D7]Kleid will mich was leh[G]ren:","Die [G]Hoffnung [C]und Be[G]ständig[Am]keit","gibt Mut und [D7]Kraft zu jeder [G]Zeit!","O [G]Tannenbaum, o Tannenbaum,","dein [D7]Kleid will mich was leh[G]ren!"]]},
+{"title":"Ihr Kinderlein kommet","shapes":"C-Dur","capo":"Ohne Capo","key":"C-Dur","high":"C5","verses":[["[C]Ihr Kinderlein, kommet, o [G7]kommet doch [C]all!","[C]Zur Krippe her kommet in [G7]Bethlehems [C]Stall.","Und [G7]seht, was in dieser hoch[C]heiligen [F]Nacht","der [C]Vater im Himmel für [G7]Freude uns [C]macht."],["[C]O seht in der Krippe im [G7]nächtlichen [C]Stall,","[C]seht hier bei des Lichtes hell[G7]glänzendem [C]Strahl,","in [G7]reinliche Windeln das [C]himmlische [F]Kind,","viel [C]schöner und holder, als [G7]Engelein [C]sind."],["[C]Da liegt es, ihr Kinder, auf [G7]Heu und auf [C]Stroh,","[C]Maria und Josef be[G7]trachten es [C]froh;","die [G7]redlichen Hirten knien [C]betend da[F]vor,","hoch [C]oben schwebt jubelnd der [G7]Engelein [C]Chor."],["[C]O beugt wie die Hirten an[G7]betend die [C]Knie,","[C]erhebet die Händchen und [G7]betet wie [C]sie!","Stimmt [G7]freudig, ihr Kinder, wer [C]soll sich nicht [F]freun?","Stimmt [C]freudig zum Jubel der [G7]Engelein [C]ein!"]]},
+{"title":"Macht hoch die Tür","shapes":"C-Dur","capo":"Ohne Capo","key":"C-Dur","high":"A4","verses":[["[C]Macht hoch [F]die [C]Tür, [G7]die [C]Tor macht [G]weit,","[C]es [F]kommt [G7]der [C]Herr [Am]der [G7]Herrlich[C]keit,","[C]ein [G]König [C]al[G]ler [Am]Kö[D]nig[G]reich,","[G]ein [C]Hei[G]land [C]aller [Em]Welt [D]zu[G]gleich,","[C]der [F]Heil [C]und [F]Le[C]ben [F]mit [Dm]sich [Am]bringt;","[C]der[F]hal[C]ben [F]jauchzt, [Gm]mit [A7]Freu[Dm]den [A]singt:","[G]Ge[C]lo[Am]bet [Dm]sei [C/E]mein [G]Gott,","[G]mein [F]Schöp[C]fer [Dm]reich [G]von [C]Rat."],["[C]Er ist [F]ge[C]recht, [G7]ein [C]Helfer [G]wert,","[C]Sanft[F]mü[G7]tig[C]keit [Am]ist [G7]sein Ge[C]fährt,","[C]sein [G]Königs[C]kron [G]ist [Am]Hei[D]lig[G]keit,","[G]sein [C]Zep[G]ter [C]ist Barm[Em]her[D]zig[G]keit;","[C]all [F]uns[C]re [F]Not [C]zum [F]End [Dm]er [Am]bringt,","[C]der[F]hal[C]ben [F]jauchzt, [Gm]mit [A7]Freu[Dm]den [A]singt:","[G]Ge[C]lo[Am]bet [Dm]sei [C/E]mein [G]Gott,","[G]mein [F]Hei[C]land [Dm]gross [G]von [C]Tat."],["[C]O wohl [F]dem [C]Land, [G7]o [C]wohl der [G]Stadt,","[C]so [F]die[G7]sen [C]Kö[Am]nig [G7]bei sich [C]hat.","[C]Wohl [G]allen [C]Her[G]zen [Am]ins[D]ge[G]mein,","[G]da [C]die[G]ser [C]König [Em]zie[D]het [G]ein.","[C]Er [F]ist [C]die [F]rech[C]te [F]Freu[Dm]den[Am]sonn,","[C]bringt [F]mit [C]sich [F]lau[Gm]ter [A7]Freud [Dm]und [A]Wonn.","[G]Ge[C]lo[Am]bet [Dm]sei [C/E]mein [G]Gott,","[G]mein [F]Trös[C]ter [Dm]früh [G]und [C]spat."],["[C]Macht hoch [F]die [C]Tür, [G7]die [C]Tor macht [G]weit,","[C]eur [F]Herz [G7]zum [C]Tem[Am]pel [G7]zube[C]reit.","[C]Die [G]Zweiglein [C]der [G]Gott[Am]se[D]lig[G]keit","[G]steckt [C]auf [G]mit [C]Andacht, [Em]Lust [D]und [G]Freud;","[C]so [F]kommt [C]der [F]Kö[C]nig [F]auch [Dm]zu [Am]euch,","[C]ja [F]Heil [C]und [F]Le[Gm]ben [A7]mit [Dm]zu[A]gleich.","[G]Ge[C]lo[Am]bet [Dm]sei [C/E]mein [G]Gott,","[G]voll [F]Rat, [C]voll [Dm]Tat, [G]voll [C]Gnad."],["[C]Komm, o [F]mein [C]Hei[G7]land [C]Jesu [G]Christ,","[C]meins [F]Her[G7]zens [C]Tür [Am]dir [G7]offen [C]ist.","[C]Ach [G]zieh mit [C]dei[G]ner [Am]Gna[D]de [G]ein,","[G]dein [C]Freund[G]lich[C]keit auch [Em]uns [D]er[G]schein.","[C]Dein [F]heil[C]ger [F]Geist [C]uns [F]führ [Dm]und [Am]leit","[C]den [F]Weg [C]zur [F]ew[Gm]gen [A7]Se[Dm]lig[A]keit.","[G]Dem [C]Na[Am]men [Dm]dein, [C/E]o [G]Herr,","[G]sei [F]e[C]wig [Dm]Preis [G]und [C]Ehr."]]},
+];
+// Neue Lieder: musikalische Arbeitsanweisung und Referenzen in ../SONGBOOK_RULES.md (Quellprojekt).
+// Die einzelnen Akkorde sind in der ursprünglichen Griff-Tonart notiert.
+const presets={
+ high:[["D",3,"F","F5"],["C",0,"C","F5"],["G",3,"B♭","E♭5"],["G",2,"A","E5"],["D",2,"E","E5"],["C",0,"C","E5"],["D",3,"F","F5"],["G",0,"G","E5"],["G",0,"G","E5"],["G",0,"G","E5"],["D",2,"E","E5"],["D",3,"F","D5"]],
+ normal:[["D",0,"D","D5"],["G",0,"G","C5"],["G",0,"G","C5"],["D",3,"F","C5"],["C",0,"C","C5"],["G",3,"B♭","D5"],["C",0,"C","C5"],["D",0,"D","B4"],["D",0,"D","B4"],["D",0,"D","B4"],["D",0,"D","D5"],["D",0,"D","B4"]],
+ low:[["C",0,"C","C5"],["D",3,"F","B♭4"],["D",3,"F","B♭4"],["D",1,"E♭","B♭4"],["G",3,"B♭","B♭4"],["G",0,"G","B4"],["G",3,"B♭","B♭4"],["C",0,"C","A4"],["C",0,"C","A4"],["C",0,"C","A4"],["C",0,"C","C5"],["C",0,"C","A4"]]
+};
+const pitches=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const flatPitches=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const naturalNotes={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function noteIndex(note){
+ const parts=note.match(/^([A-G])([#♯b♭]?)$/);
+ if(!parts)throw Error('Unknown note '+note);
+ return (naturalNotes[parts[1]]+(['#','♯'].includes(parts[2])?1:['b','♭'].includes(parts[2])?-1:0)+12)%12;
+}
+function shiftChord(chord,originalShape,targetShape){
+ if(!chord)return '';
+ const interval=noteIndex(targetShape)-noteIndex(originalShape);
+ const names=['F','B♭','E♭','A♭','D♭','G♭'].includes(targetShape)?flatPitches:pitches;
+ return chord.replace(/(^|\/)([A-G])([#♯b♭]?)/g,(_,slash,n,acc)=>slash+names[(noteIndex(n+acc)+interval+24)%12]);
+}
+const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x};
+const main=document.querySelector('#songs'),select=document.querySelector('#songSelect'),songMenu=document.querySelector('#songMenu'),songPicker=document.querySelector('#songPicker');
+// Deliberate sing-along sequence, independent of the original chord/preset indices.
+const preferredSongOrder=['O du fröhliche','Leise rieselt der Schnee','O Tannenbaum','Ihr Kinderlein kommet','Kommet, ihr Hirten','Joy to the World','Tochter Zion','Macht hoch die Tür','Herbei, o ihr Gläubigen','Es ist ein Ros entsprungen','O Holy Night','Stille Nacht'];
+const songRank=title=>{const rank=preferredSongOrder.indexOf(title);return rank<0?preferredSongOrder.length:rank};
+const songOrder=songs.map((song,i)=>({song,i})).sort((a,b)=>songRank(a.song.title)-songRank(b.song.title));
+songOrder.forEach(({song,i},order)=>{
+const id='lied-'+(i+1),article=el('article');article.id=id;article.append(el('h2','',(order+1)+'. '+song.title),el('div','print-song-info'));
+
+song.verses.forEach((verse,vi)=>{const v=el('div','verse');v.append(el('div','verse-num','Strophe '+(vi+1)));verse.forEach(line=>{const row=el('div','line');
+function appendSegments(parent,text){
+ const parts=text.split(/\[([^\]]+)\]/g);
+ function chunk(chord,lyric){if(!lyric&&!chord)return;const s=el('span','chunk');const label=el('span','chord',chord||'\u00a0');label.dataset.original=chord;s.append(label,el('span','lyrics',lyric));parent.append(s)}
+ if(parts[0])chunk('',parts[0]);for(let j=1;j<parts.length;j+=2)chunk(parts[j],parts[j+1]||'');
+}
+if(i===0||i===2||i===3||i>=5){line.split(' ').forEach((word,wi)=>{if(wi)row.append(document.createTextNode(' '));const w=el('span','word');appendSegments(w,word);row.append(w)})}else appendSegments(row,line);
+v.append(row)});article.append(v)});
+main.append(article);
+});
+// Page, menu and print share the sing-along order; preset indices stay original.
+const songMenuList=document.getElementById('songMenuList'),closeMenuButton=document.getElementById('closeSongMenu');
+let menuScrollY=null,menuTouchY=null;
+function preventMenuWheel(e){
+ const inside=songMenuList.contains(e.target);
+ const atTop=songMenuList.scrollTop<=0;
+ const atBottom=songMenuList.scrollTop+songMenuList.clientHeight>=songMenuList.scrollHeight-1;
+ if(!inside||(e.deltaY<0&&atTop)||(e.deltaY>0&&atBottom))e.preventDefault();
+}
+function trackMenuTouch(e){menuTouchY=e.touches[0]?.clientY??null}
+function preventMenuTouchScroll(e){
+ if(e.touches.length!==1)return;
+ const y=e.touches[0].clientY,dy=menuTouchY===null?0:y-menuTouchY;
+ menuTouchY=y;
+ const inside=songMenuList.contains(e.target);
+ const atTop=songMenuList.scrollTop<=0;
+ const atBottom=songMenuList.scrollTop+songMenuList.clientHeight>=songMenuList.scrollHeight-1;
+ if(!inside||(dy>0&&atTop)||(dy<0&&atBottom))e.preventDefault();
+}
+function lockMenuScroll(){
+ if(menuScrollY!==null)return;
+ menuScrollY=window.scrollY;
+ document.documentElement.classList.add('song-menu-open');
+ document.addEventListener('wheel',preventMenuWheel,{passive:false,capture:true});
+ document.addEventListener('touchstart',trackMenuTouch,{passive:true,capture:true});
+ document.addEventListener('touchmove',preventMenuTouchScroll,{passive:false,capture:true});
+}
+function unlockMenuScroll(){
+ if(menuScrollY===null)return;
+ const y=menuScrollY;menuScrollY=null;menuTouchY=null;
+ document.documentElement.classList.remove('song-menu-open');
+ document.removeEventListener('wheel',preventMenuWheel,true);
+ document.removeEventListener('touchstart',trackMenuTouch,true);
+ document.removeEventListener('touchmove',preventMenuTouchScroll,true);
+ if(Math.abs(window.scrollY-y)>.5)window.scrollTo({top:y,behavior:'instant'});
+}
+function closeSongMenu(){
+ if(songMenu.open)songMenu.close();
+ unlockMenuScroll();
+}
+function openSongMenu(){
+ if(songMenu.open)return;
+ updateCurrentCapo();
+ lockMenuScroll();
+ try{songMenu.showModal()}catch(error){unlockMenuScroll();throw error}
+ select.setAttribute('aria-expanded','true');
+ closeMenuButton.focus({preventScroll:true});
+ // Scroll only the list, never its ancestors or the songbook behind it.
+ const current=songMenuList.querySelector('[aria-current=true]');
+ if(current){
+  const item=current.getBoundingClientRect(),list=songMenuList.getBoundingClientRect();
+  if(item.top<list.top)songMenuList.scrollTop+=item.top-list.top;
+  else if(item.bottom>list.bottom)songMenuList.scrollTop+=item.bottom-list.bottom;
+ }
+ if(Math.abs(window.scrollY-menuScrollY)>.5)window.scrollTo({top:menuScrollY,behavior:'instant'});
+}
+songOrder.forEach(({song,i},order)=>{
+ const id='lied-'+(i+1),opt=el('button','');
+ opt.type='button';opt.dataset.songId=id;
+ opt.append(el('span','song-menu-number',String(order+1)+'.'),el('span','',song.title));
+ opt.onclick=()=>{closeSongMenu();document.getElementById(id).scrollIntoView({behavior:'instant'});updateCurrentCapo()};
+ songMenuList.append(opt);
+});
+select.onclick=openSongMenu;
+closeMenuButton.onclick=closeSongMenu;
+songMenu.addEventListener('cancel',e=>{e.preventDefault();closeSongMenu()});
+songMenu.addEventListener('close',()=>{unlockMenuScroll();select.setAttribute('aria-expanded','false');select.focus({preventScroll:true})});
+songMenu.addEventListener('click',e=>{if(e.target===songMenu){const r=songMenu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSongMenu()}});
+songMenuList.addEventListener('keydown',e=>{
+ if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+ e.preventDefault();const items=[...songMenuList.children],i=items.indexOf(document.activeElement);
+ items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();
+});
+
+const fontSizes=['1.125rem','1.6875rem'],fontLabels=['Klein','Gross'];let on=false,sizeIndex=0,pitch='normal',instrument='guitar';try{if(localStorage.getItem('songbookDefaultsV2')==='1'){on=localStorage.getItem('chords')==='on';sizeIndex=localStorage.getItem('songFontSizeTwo')==='1'?1:0;const saved=localStorage.getItem('songpitch');if(Object.hasOwn(presets,saved))pitch=saved;if(localStorage.getItem('songInstrument')==='piano')instrument='piano'}}catch{}
+const pitchLabels={low:'Tief',normal:'Mittel',high:'Hoch'},nextPitch={low:'normal',normal:'high',high:'low'};
+function renderPitch(){
+  const button=document.getElementById('pitchToggle');button.dataset.mode=pitch;button.querySelector('.pitch-label').textContent=pitchLabels[pitch];button.setAttribute('aria-label','Stimmlage: '+pitchLabels[pitch]+'. Wechseln zu '+pitchLabels[nextPitch[pitch]]);button.title=button.getAttribute('aria-label');
+  songs.forEach((song,i)=>{
+    const a=document.getElementById('lied-'+(i+1)),[shape,capo,key]=presets[pitch][i];const target=instrument==='piano'?key:shape;
+    a.querySelector('.print-song-info').textContent=instrument==='piano'?key+'-Dur · Klavier':shape+'-Dur-Griffe · '+(capo?'Capo '+capo:'Ohne Capo')+' · klingend '+key+'-Dur';
+    
+    
+    
+    
+    a.querySelectorAll('.chord').forEach(c=>{c.textContent=shiftChord(c.dataset.original,song.shapes.split('-')[0],target)||'\u00a0'});
+  });
+  updateCurrentCapo();
+  try{localStorage.setItem('songpitch',pitch);localStorage.setItem('songInstrument',instrument)}catch{}
+}
+function activeSongIndex(tops,target){
+ let index=0;for(let i=0;i<tops.length;i++){if(tops[i]<=target)index=i;else break}return index;
+}
+function updateCurrentCapo(){
+ const badge=document.getElementById('currentCapo');
+ const reading=document.querySelector('.reading-controls');
+ const barBottom=Math.max(0,reading.getBoundingClientRect().bottom);
+ const target=barBottom+(window.innerHeight-barBottom)*.25;
+ const tops=songOrder.map(({i})=>document.getElementById('lied-'+(i+1)).getBoundingClientRect().top);
+ const i=songOrder[activeSongIndex(tops,target)].i;
+ for(const button of songMenuList.children){
+  if(button.dataset.songId==='lied-'+(i+1))button.setAttribute('aria-current','true');
+  else button.removeAttribute('aria-current');
+ }
+ const [shape,capo,key]=presets[pitch][i];
+ document.getElementById('capoNumber').textContent=capo?String(capo):'–';
+ badge.dataset.instrument=instrument;
+ badge.dataset.needsCapo=String(instrument==='guitar'&&capo>0);
+ badge.setAttribute('aria-pressed',String(instrument==='piano'));
+ const label=instrument==='piano'?'Piano: '+key+'-Dur – '+songs[i].title+'. Zur Gitarre wechseln':(capo?'Capo '+capo:'Ohne Capo')+' – '+songs[i].title+' · '+shape+'-Dur-Griffe, klingend '+key+'-Dur. Zum Piano wechseln';
+ badge.setAttribute('aria-label',label);
+ badge.title=label;
+}
+document.getElementById('pitchToggle').onclick=()=>preserveReadingPosition(()=>{pitch=nextPitch[pitch];renderPitch()});
+document.getElementById('currentCapo').onclick=()=>preserveReadingPosition(()=>{instrument=instrument==='guitar'?'piano':'guitar';renderPitch()});
+renderPitch();
+const toggle=document.querySelector('#toggle');function render(){document.body.classList.toggle('no-chords',!on);toggle.setAttribute('aria-label',on?'Akkorde ausblenden':'Akkorde einblenden');toggle.title=on?'Akkorde ausblenden':'Akkorde einblenden';toggle.setAttribute('aria-pressed',String(on));document.documentElement.style.setProperty('--lyric-size',fontSizes[sizeIndex]);const font=document.querySelector('#fontSize');font.dataset.size=String(sizeIndex);font.setAttribute('aria-label','Schriftgrösse: '+fontLabels[sizeIndex]+'. Wechseln zu '+fontLabels[(sizeIndex+1)%2]);font.title='Schriftgrösse: '+fontLabels[sizeIndex];try{localStorage.setItem('chords',on?'on':'off');localStorage.setItem('songFontSizeTwo',String(sizeIndex));localStorage.setItem('songbookDefaultsV2','1')}catch{}}
+// Preserve the first visible text in the reading area when the layout changes.
+let adjustingReading=false,readingRevision=0;
+function pickReadingAnchor(){
+ const toolbar=document.querySelector('.reading-controls').getBoundingClientRect();
+ const top=Math.max(0,toolbar.bottom);
+ const target=top+(window.innerHeight-top)*.32;
+ const candidates=[...document.querySelectorAll('#songs h2, #songs .line')].map(e=>e.matches('.line')?(e.querySelector('.lyrics')||e):e);
+ let best=null,score=Infinity;
+ for(const el of candidates){
+   const rect=el.getBoundingClientRect();
+   if(rect.bottom<=top||rect.top>=window.innerHeight)continue;
+   const d=Math.abs(rect.top-target);
+   if(d<score){score=d;best=el}
+ }
+ return best;
+}
+function preserveReadingPosition(change){
+ const anchor=window.scrollY>12?pickReadingAnchor():null;
+ const before=anchor?.getBoundingClientRect().top;
+ const revision=++readingRevision;
+ adjustingReading=true;
+ const root=document.documentElement;
+ root.style.overflowAnchor='none';
+ change();
+ if(anchor&&Number.isFinite(before)){
+   const after=anchor.getBoundingClientRect().top;
+   const delta=after-before;
+   if(Math.abs(delta)>0.5)window.scrollBy(0,delta);
+ }
+ requestAnimationFrame(()=>{
+   if(revision!==readingRevision)return;
+   adjustingReading=false;
+   root.style.overflowAnchor='';
+   updateCurrentCapo();
+ });
+}
+toggle.onclick=()=>preserveReadingPosition(()=>{on=!on;render()});document.querySelector('#fontSize').onclick=()=>preserveReadingPosition(()=>{sizeIndex=(sizeIndex+1)%2;render()});render();
+
+// The toolbar stays visible: scroll events only refresh the current song's Capo.
+let scrollQueued=false;
+function updateTopBar(){scrollQueued=false;updateCurrentCapo()}
+window.addEventListener('resize',updateCurrentCapo,{passive:true});
+window.addEventListener('scroll',()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(updateTopBar)}},{passive:true});
+updateCurrentCapo();
+// The PDF and browser-print fallback use the same imposed A5 pages.
+ // Regenerate both with scripts/generate-booklet.py whenever the song data changes.
+
+// A purely decorative snow overlay; never captures touches or appears in print.
+const snowToggle=document.getElementById('snowToggle'),snowLayer=document.getElementById('snowLayer'),snowBackLayer=document.getElementById('snowBackLayer'),snowFarLayer=document.getElementById('snowFarLayer'),snowNearLayer=document.getElementById('snowNearLayer');
+const snowPlanes=[
+ {layer:snowNearLayer,depth:'near',count:[2,3],stormCount:[4,7],size:[18,29],opacity:[.65,.91],duration:[9,15],colors:['#7f9eae','#97afbb','#6f94aa'],rate:[1.5,1.8]},
+ {layer:snowLayer,depth:'front',count:[12,19],stormCount:[22,35],size:[7,17],opacity:[.57,.91],duration:[13,25],colors:['#7198ad','#83a7ba','#a0bccc','#6e96ad','#b2c8d4'],rate:[.85,1.08]},
+ {layer:snowBackLayer,depth:'back',count:[16,28],stormCount:[26,43],size:[6,13],opacity:[.48,.7],duration:[22,38],colors:['#a5b4bf','#b2bec6','#afbfc7','#9eafb9'],rate:[.36,.5]},
+ {layer:snowFarLayer,depth:'far',count:[24,40],stormCount:[34,56],size:[4,9],opacity:[.36,.55],duration:[32,50],colors:['#b8c2c9','#c0c9cd','#b7c5cc','#c7cdd1'],rate:[.12,.2]}
+];
+const peakWind=620;
+const letterWindRate=(snowPlanes[1].rate[0]+snowPlanes[1].rate[1]+snowPlanes[2].rate[0]+snowPlanes[2].rate[1])/4;
+// One lightweight cached raster atlas instead of nested SVG paths and live filters.
+const snowSpriteRow={near:0,front:1,back:2,far:3};
+const snowDevice=()=>window.matchMedia('(pointer:coarse)').matches||window.innerWidth<600?0:1;
+const spritePosition=i=>((i/3)*100).toFixed(4)+'%';
+let snowSurpriseTimer=0,snowEventTimer=0,stormFrame=0,ornamentFrame=0,settleActiveStorm=null;
+let blownLetters=[];
+function makeFlake(storm=false,plane=snowPlanes[1],textBox=main.getBoundingClientRect()){
+ const flake=document.createElement('span');flake.className='snowflake'+(storm?' storm-flake':'');
+ const r=Math.random,between=([a,b])=>a+r()*(b-a),duration=between(plane.duration);
+ const back=plane.depth==='back'||plane.depth==='far';
+ const x=back?Math.max(0,Math.min(window.innerWidth-8,textBox.left+textBox.width*(.08+r()*.84))):r()*window.innerWidth;
+ Object.entries({'--x':(x/window.innerWidth*100).toFixed(2)+'%','--still-y':(r()*100).toFixed(2)+'%','--size':(between(plane.size)*1.12).toFixed(1)+'px','--duration':duration.toFixed(2)+'s','--delay':(-r()*duration).toFixed(2)+'s','--opacity':between(plane.opacity).toFixed(2),'--drift':((r()-.5)*60).toFixed(1)+'px','--angle':(r()*360).toFixed(0)+'deg','--sprite-x':spritePosition(Math.floor(r()*4)),'--sprite-y':spritePosition(snowSpriteRow[plane.depth])}).forEach(([key,value])=>flake.style.setProperty(key,value));
+ return flake;
+}
+function populateSnow(){
+ const device=snowDevice(),box=main.getBoundingClientRect();
+ for(const plane of snowPlanes)plane.layer.replaceChildren(...Array.from({length:plane.count[device]},()=>makeFlake(false,plane,box)));
+}
+function restoreBlownLetters(){
+ const parents=new Set();
+ for(const {origin,letter} of blownLetters){
+  if(origin.isConnected){parents.add(origin.parentNode);origin.replaceWith(document.createTextNode(origin.textContent))}
+  letter.remove();
+ }
+ parents.forEach(p=>p.normalize());
+ blownLetters=[];
+}
+function blowLyrics(){
+ restoreBlownLetters();
+ const navBottom=document.querySelector('nav').getBoundingClientRect().bottom;
+ const candidates=[];
+ const visibleArticles=[...main.children].filter(article=>{const box=article.getBoundingClientRect();return box.bottom>=Math.max(0,navBottom)&&box.top<=window.innerHeight});
+ for(const span of visibleArticles.flatMap(article=>[...article.querySelectorAll('.lyrics')])){
+  const box=span.getBoundingClientRect();
+  if(box.bottom<Math.max(0,navBottom)||box.top>window.innerHeight)continue;
+  for(const node of span.childNodes){
+   if(node.nodeType!==3)continue;
+   const text=node.textContent;
+   for(const [offset,char] of Array.from(text).map((_,i,arr)=>[arr.slice(0,i).join('').length,arr[i]])){
+    if(!/\p{L}/u.test(char))continue;
+    const range=document.createRange();
+    range.setStart(node,offset);range.setEnd(node,offset+char.length);
+    const rect=range.getBoundingClientRect();
+    if(rect.width>0&&rect.top>=Math.max(0,navBottom)&&rect.bottom<=window.innerHeight&&rect.left>=0&&rect.right<=window.innerWidth)candidates.push({node,offset,char,rect,span});
+   }
+  }
+ }
+ // Randomly select visible letters, then wrap in reverse text order so offsets stay valid.
+ const chosen=candidates.sort(()=>Math.random()-.5).slice(0,Math.min(snowDevice()===0?28:48,Math.ceil(candidates.length*.26)));
+ const groups=new Map();
+ for(const c of chosen){if(!groups.has(c.node))groups.set(c.node,[]);groups.get(c.node).push(c)}
+ for(const items of groups.values())for(const c of items.sort((a,b)=>b.offset-a.offset)){
+  const style=getComputedStyle(c.span),range=document.createRange();
+  range.setStart(c.node,c.offset);range.setEnd(c.node,c.offset+c.char.length);
+  const origin=document.createElement('span');origin.className='storm-origin';
+  const x=window.innerWidth-c.rect.left+140+Math.random()*60;
+  const velocity=peakWind*letterWindRate*(.95+Math.random()*.1),flight=x/velocity,delay=Math.random()*.35,y=x*(.25+Math.random()*.055);
+  origin.style.setProperty('--return-delay',(Math.random()*.35).toFixed(2)+'s');
+  range.surroundContents(origin);
+  const letter=document.createElement('span');letter.className='wind-letter';letter.textContent=c.char;
+  letter.style.fontFamily=style.fontFamily;letter.style.fontSize=style.fontSize;letter.style.fontWeight=style.fontWeight;letter.style.color=style.color;
+  Object.entries({'--letter-left':c.rect.left+'px','--letter-top':c.rect.top+'px','--fly-x':x+'px','--fly-y':y+'px','--twist':(Math.random()>.5?1:-1)*(90+Math.random()*220)+'deg','--letter-delay':delay+'s','--flight-time':flight+'s'}).forEach(([key,value])=>letter.style.setProperty(key,value));
+  snowLayer.append(letter);
+  blownLetters.push({origin,letter});
+ }
+}
+// Preserve each storm flake at its current position, then gradually return to ordinary density.
+function resumeSnowParticle(p,keep){
+ const el=p.el,h=window.innerHeight,w=window.innerWidth;
+ const remaining=Math.max(1,h+40-p.y),fall=(h+56)/p.duration,seconds=remaining/fall;
+ const drift=(Math.random()-.5)*Math.min(25,seconds*2),endX=p.x+drift;
+ Object.entries({'--resume-x':p.x+'px','--resume-y':p.y+'px','--resume-end-x':endX+'px','--resume-end-y':(h+40)+'px','--resume-time':seconds+'s'}).forEach(([k,v])=>el.style.setProperty(k,v));
+ el.classList.remove('storm-flake');el.classList.add('snow-resuming');
+ el.style.removeProperty('transform');el.style.removeProperty('opacity');
+ // Extras only disappear once they have naturally fallen below the screen.
+ const onEnd=e=>{
+  if(e.target!==el||e.animationName!=='resume-snow')return;
+  el.removeEventListener('animationend',onEnd);
+  if(!keep){el.remove();return}
+  el.style.setProperty('--x',(Math.max(0,Math.min(w-8,endX))/w*100)+'%');
+  el.style.setProperty('--delay','0s');el.classList.remove('snow-resuming');
+ };
+ el.addEventListener('animationend',onEnd);
+}
+// The gust has a shared wind field: 3s build-up, peak, then a gradual calm.
+function startStorm(){
+ const device=snowDevice(),particles=[],textBox=main.getBoundingClientRect();
+ const frameInterval=device===0?1000/30:1000/45;
+ const add=(plane,count)=>{
+  const r=Math.random,flakes=[];
+  const particle=(el,x,y,birth,existing=false)=>{
+   const opacity=Number(el.style.getPropertyValue('--opacity'))||.65;
+   const duration=parseFloat(el.style.getPropertyValue('--duration'))||20;
+   particles.push({el,plane,x,y,birth,existing,visible:existing,duration,rate:plane.rate[0]+r()*(plane.rate[1]-plane.rate[0]),opacity});
+   el.style.transform='translate3d('+x+'px,'+y+'px,0)';
+   el.style.opacity=existing?String(opacity):'0';
+   flakes.push(el);
+  };
+  // Pick up every existing flake at its current location; no layer keeps falling vertically.
+  const originals=[...plane.layer.querySelectorAll('.snowflake:not(.storm-flake)')];
+  const locations=originals.slice(0,count).map(original=>({original,rect:original.getBoundingClientRect()}));
+  for(const {original,rect} of locations){
+   const el=original.cloneNode(true);
+   el.classList.remove('snow-resuming');el.classList.add('storm-flake');
+   particle(el,rect.left,rect.top,0,true);
+   original.remove();
+  }
+  originals.slice(count).forEach(original=>original.remove());
+  const extra=Math.max(0,count-flakes.length);
+  for(let i=0;i<extra;i++)particle(makeFlake(true,plane,textBox),r()*window.innerWidth,r()*window.innerHeight,i/Math.max(1,extra-1)*2.85);
+  plane.layer.append(...flakes);
+ };
+ for(const plane of snowPlanes){add(plane,plane.stormCount[device]);plane.layer.classList.add('storm-active')}
+ settleActiveStorm=()=>{
+  cancelAnimationFrame(stormFrame);stormFrame=0;
+  for(const plane of snowPlanes){
+   plane.layer.classList.remove('storm-active');
+   let keep=plane.count[device];
+   for(const p of particles.filter(p=>p.plane===plane)){
+    if(!p.visible||snowLayer.hidden){p.el.remove();continue}
+    resumeSnowParticle(p,keep>0);keep--;
+   }
+  }
+  settleActiveStorm=null;
+ };
+ let started=null,previous=null,lettersReleased=false;
+ const ease=x=>x*x*(3-2*x);
+ function frame(now){
+  if(snowLayer.hidden||document.hidden)return;
+  if(started===null){started=now;previous=now}
+  else if(now-previous<frameInterval-1){stormFrame=requestAnimationFrame(frame);return}
+  const t=(now-started)/1000,dt=Math.min(.1,(now-previous)/1000);
+  previous=now;
+  const strength=t<3?ease(t/3):t<5.4?1:1-ease(Math.min(1,(t-5.4)/2.6));
+  const wind=peakWind*strength,w=window.innerWidth,h=window.innerHeight;
+  for(const p of particles){
+   if(t<p.birth)continue;
+   p.visible=true;
+   const fadeIn=p.existing?1:Math.min(1,(t-p.birth)/.35);
+   const ordinaryFall=(h+56)/p.duration;
+   p.x+=wind*p.rate*dt;p.y+=(wind*.28*p.rate+ordinaryFall*(1-strength))*dt;
+   if(p.x>w+35){p.x=-35;p.y=Math.random()*h}
+   if(p.y>h+35){p.y=-35;p.x=Math.random()*w}
+   p.el.style.transform='translate3d('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px,0)';
+   if(p.lastFade!==fadeIn){p.el.style.opacity=String(p.opacity*fadeIn);p.lastFade=fadeIn}
+  }
+  if(!lettersReleased&&t>=3){lettersReleased=true;blowLyrics()}
+  if(t<8)stormFrame=requestAnimationFrame(frame);
+  else{
+   settleActiveStorm();
+   clearTimeout(snowEventTimer);
+   // The missing letters stay missing for two seconds after the wind actually stops.
+   snowEventTimer=setTimeout(()=>{
+    blownLetters.forEach(({origin})=>origin.classList.add('returning'));
+    snowEventTimer=setTimeout(clearSnowSurprise,2100);
+   },2000);
+  }
+ }
+ stormFrame=requestAnimationFrame(frame);
+ // Fallback cleanup if the animation is interrupted by a backgrounded browser.
+ snowEventTimer=setTimeout(clearSnowSurprise,16000);
+}
+function startOrnamentDrop(){
+ const w=window.innerWidth,h=window.innerHeight,size=Math.max(100,Math.min(164,w*.29));
+ const x=Math.max(size*.65,Math.min(w-size*.65,w*(.25+Math.random()*.5)));
+ const ball=document.createElement('span');ball.className='ornament-drop';
+ ball.style.setProperty('--ornament-size',size+'px');
+ ball.style.transform='translate3d('+(x-size/2)+'px,'+(-size*1.35)+'px,0) rotate(-12deg)';
+ ball.innerHTML='<i class="ornament-decoration"></i>';snowNearLayer.append(ball);
+ let started=null,previous=null,impact=null,shards=[];
+ const startY=-size*.85,endY=h-size/2,fallTime=Math.max(.85,Math.min(1.5,Math.sqrt(2*(endY-startY)/1000)));
+ function shatter(now,centerX){
+  ball.remove();impact=now;previous=now;
+  const palette=[['#ff9b84','#d72b3c'],['#ffcdac','#ad1632'],['#ffdf87','#c9953c'],['#f9736e','#b91c36']];
+  for(let i=0;i<(snowDevice()===0?18:26);i++){
+   const el=document.createElement('span');el.className='ornament-shard';
+   const color=palette[i%palette.length],piece=i<15?size*(.11+Math.random()*.15):3+Math.random()*7;
+   Object.entries({'--shard-size':piece+'px','--shard-height':(piece*(.6+Math.random()*.65))+'px','--shard-light':color[0],'--shard-color':color[1]}).forEach(([k,v])=>el.style.setProperty(k,v));
+   if(i%3===1)el.style.clipPath='polygon(0 0,100% 35%,59% 100%)';
+   if(i%3===2)el.style.clipPath='polygon(12% 0,100% 0,75% 100%,0 85%)';
+   snowNearLayer.append(el);
+   shards.push({el,x:centerX+(Math.random()-.5)*size*.72,y:h-piece*.6-Math.random()*size*.3,vx:(Math.random()-.5)*650,vy:-140-Math.random()*350,angle:Math.random()*360,spin:(Math.random()-.5)*1100,size:piece});
+  }
+ }
+ function frame(now){
+  if(snowNearLayer.hidden||document.hidden)return;
+  if(started===null){started=now;previous=now}
+  else if(snowDevice()===0&&now-previous<32){ornamentFrame=requestAnimationFrame(frame);return}
+  if(impact===null){
+   const p=Math.min(1,(now-started)/1000/fallTime),cx=x+14*p,cy=startY+(endY-startY)*p*p;
+   ball.style.transform='translate3d('+(cx-size/2)+'px,'+(cy-size/2)+'px,0) rotate('+((p*p)*48-12)+'deg)';
+   if(p===1)shatter(now,cx);
+  }
+  if(impact!==null){
+   const dt=Math.min(.05,(now-previous)/1000),age=(now-impact)/1000;
+   for(const p of shards){
+    p.vy+=950*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;
+    const ground=h-p.size*.7;
+    if(p.y>=ground){p.y=ground;p.vy=Math.abs(p.vy)>55?-p.vy*.22:0;p.vx*=Math.pow(.08,dt*4);p.spin*=Math.pow(.08,dt*4)}
+    p.el.style.transform='translate3d('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px,0) rotate('+p.angle.toFixed(1)+'deg)';
+    p.el.style.opacity=String(Math.max(0,Math.min(1,(2.6-age)/.7)));
+   }
+   if(age>=2.6){clearSnowSurprise();return}
+  }
+  previous=now;ornamentFrame=requestAnimationFrame(frame);
+ }
+ ornamentFrame=requestAnimationFrame(frame);
+ snowEventTimer=setTimeout(clearSnowSurprise,6500);
+}
+// Shared lifecycle: a new surprise replaces the old one, including stolen chords.
+const snowGagCount=10;
+let gagTimers=[];
+function gagElement(cls,html='',layer=snowNearLayer){
+ const node=document.createElement('div');node.className='snow-gag '+cls;node.setAttribute('aria-hidden','true');node.innerHTML=html;layer.append(node);return node;
+}
+function gagStyle(node,values){Object.entries(values).forEach(([k,v])=>node.style.setProperty(k,v));return node}
+function gagLater(callback,delay){gagTimers.push(setTimeout(callback,delay))}
+function finishGag(ms){snowEventTimer=setTimeout(clearSnowSurprise,ms)}
+function startRudolph(){
+ gagElement('gag-nose-signal');
+ gagElement('gag-reindeer','<i class="reindeer-antler left"></i><i class="reindeer-antler right"></i><i class="reindeer-ear left"></i><i class="reindeer-ear right"></i><i class="reindeer-head"></i><i class="reindeer-eye left"></i><i class="reindeer-eye right"></i><i class="reindeer-muzzle"></i><i class="reindeer-smile"></i><i class="reindeer-nose"></i>');
+ finishGag(5600);
+}
+function startSnowball(){
+ const x=(45+Math.random()*10)+'%',y=(45+Math.random()*10)+'%';
+ gagStyle(gagElement('gag-snowball'),{'--splat-x':x,'--splat-y':y});
+ const splat=gagStyle(gagElement('gag-splat'),{'--splat-x':x,'--splat-y':y});
+ for(let i=0;i<19;i++){
+  const blob=document.createElement('i'),angle=2*Math.PI*i/19,dist=i===0?0:32+Math.random()*64;
+  gagStyle(blob,{'--blob-size':i===0?'92%':(20+Math.random()*25)+'%','--blob-x':(Math.cos(angle)*dist)+'px','--blob-y':(Math.sin(angle)*dist)+'px','--blob-rot':(Math.random()*90)+'deg'});
+  splat.append(blob);
+ }
+ gagElement("gag-glass-snow");
+ finishGag(5800);
+}
+function startSnowman(){
+ const man=gagElement('gag-snowman','<i class="snowman-body"></i><i class="snowman-middle"></i><i class="snowman-head"></i><i class="snowman-eye left"></i><i class="snowman-eye right"></i><i class="snowman-button b1"></i><i class="snowman-button b2"></i><i class="snowman-scarf"></i><i class="snowman-hat"></i><i class="snowman-carrot"></i>');
+ const size=Math.max(107,Math.min(window.innerWidth*.30,164)),left=window.innerWidth-size-Math.max(82,Math.min(window.innerWidth*.12,135)),h=window.innerHeight,w=window.innerWidth;
+ for(let i=0;i<30;i++){
+  const x=left+size*(.12+Math.random()*.76),y=h-10-size*(.1+Math.random()*1.05);
+  const flake=gagElement('gag-gather-flake');
+  gagStyle(flake,{'--to-x':x+'px','--to-y':y+'px','--from-x':(Math.random()*w-x)+'px','--from-y':(Math.random()*h-y)+'px','--gather-size':(6+Math.random()*10)+'px','--gather-delay':(Math.random()*.43)+'s'});
+ }
+ finishGag(7200);
+}
+function startSleigh(){
+ gagElement('gag-sleigh','<span class="sleigh-deer d1">🦌</span><span class="sleigh-deer d2">🦌</span><i class="sleigh-reins"></i><span class="sleigh-driver">🎅</span><i class="sleigh-carriage"></i><i class="sleigh-puff"></i>');
+ finishGag(4600);
+}
+function startIcicles(){
+ const group=gagElement('gag-icicles','',document.querySelector('nav'));
+ const count=Math.max(9,Math.min(23,Math.round(window.innerWidth/38))),fallIndex=Math.floor(count*.62);
+ for(let i=0;i<count;i++){
+  const ice=document.createElement('i');
+  ice.className='gag-icicle'+(i===fallIndex?' falling':'');
+  gagStyle(ice,{'--icicle-x':(i/count*98+Math.random()*1.5)+'%','--icicle-width':(15+Math.random()*16)+'px','--icicle-length':(60+Math.random()*105+(i===fallIndex?45:0))+'px','--icicle-delay':(Math.random()*.35)+'s'});
+  group.append(ice);
+ }
+ finishGag(6250);
+}
+function startElf(){
+ const navBottom=document.querySelector('nav').getBoundingClientRect().bottom;
+ const chords=Array.from(document.querySelectorAll('#songs .chord')).map(chord=>({chord,rect:chord.getBoundingClientRect()})).filter(({chord,rect})=>chord.dataset.original&&chord.textContent.trim()&&rect.width>0&&rect.height>0&&rect.top>Math.max(0,navBottom)+10&&rect.bottom<window.innerHeight-90&&rect.left>8&&rect.right<window.innerWidth-75);
+ // Keep chords hidden when the reader has selected lyrics-only mode.
+ const picked=chords.length?chords[Math.floor(chords.length/2)]:null;
+ const x=picked?Math.max(3,picked.rect.left-12):Math.max(10,window.innerWidth*.24),y=picked?Math.max(0,picked.rect.top-32):Math.max(80,window.innerHeight*.47);
+ const elf=gagStyle(gagElement('gag-elf','<i class="elf-hat"></i><i class="elf-head">•‿•</i><i class="elf-body"></i><i class="elf-boot left"></i><i class="elf-boot right"></i><span class="elf-chord"></span>'),{'--elf-x':x+'px','--elf-y':y+'px'});
+ const fallback=Array.from(document.querySelectorAll('#songs .chord')).find(chord=>chord.dataset.original);
+ elf.querySelector('.elf-chord').textContent=picked?picked.chord.textContent.trim():fallback?.textContent.trim()||'G';
+ if(picked){
+  gagLater(()=>picked.chord.classList.add('gag-stolen'),Math.round(6500*.21));
+  gagLater(()=>picked.chord.classList.remove('gag-stolen'),Math.round(6500*.77));
+ }
+ finishGag(6500);
+}
+function startLights(){
+ const frame=gagElement('gag-lights'),w=window.innerWidth,h=window.innerHeight,colors=['#ffcf70','#ffe2a0','#f9c35e','#ffdb88','#ffe7b1'];
+ const spacing=39,px=Math.max(2,Math.round((w-36)/spacing)),py=Math.max(2,Math.round((h-36)/spacing));
+ const points=[];
+ for(let i=0;i<=px;i++){points.push([12+i*(w-34)/px,0,0]);points.push([12+i*(w-34)/px,h-12,180])}
+ for(let i=1;i<py;i++){points.push([0,12+i*(h-34)/py,90]);points.push([w-13,12+i*(h-34)/py,-90])}
+ points.forEach(([x,y,rot],i)=>{
+  const lamp=document.createElement('i');lamp.className='gag-light';
+  gagStyle(lamp,{'--lamp-x':x+'px','--lamp-y':y+'px','--lamp-rot':(rot+Math.random()*12-6)+'deg','--lamp-color':colors[i%colors.length],'--lamp-delay':(-Math.random()*1.4)+'s'});
+  frame.append(lamp);
+ });
+ finishGag(6700);
+}
+
+function clearSnowSurprise(){
+ clearTimeout(snowEventTimer);cancelAnimationFrame(stormFrame);cancelAnimationFrame(ornamentFrame);stormFrame=0;ornamentFrame=0;
+ gagTimers.forEach(clearTimeout);gagTimers=[];
+ document.querySelectorAll(".snow-gag").forEach(node=>node.remove());
+ document.querySelectorAll(".gag-stolen").forEach(node=>node.classList.remove("gag-stolen"));
+ if(settleActiveStorm)settleActiveStorm();
+ snowPlanes.forEach(p=>p.layer.classList.remove('storm-active'));
+ restoreBlownLetters();
+ snowPlanes.forEach(p=>p.layer.querySelectorAll('.storm-flake,.santa-peek,.ornament-drop,.ornament-shard').forEach(x=>x.remove()));
+}
+function runSnowSurprise(requested){
+ if(snowLayer.hidden||document.hidden)return;
+ clearSnowSurprise();
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const surprise=reduced?1:(Number.isInteger(requested)?requested:Math.floor(Math.random()*snowGagCount));
+ if(surprise===0){
+  startStorm();
+ }else if(surprise===2){
+  startOrnamentDrop();
+ }else if(surprise>=3){
+  [startRudolph,startSnowball,startSnowman,startSleigh,startIcicles,startElf,startLights][surprise-3]();
+ }else{
+  const santa=document.createElement('span');santa.className='santa-peek';santa.innerHTML='<i class="santa-ear left"></i><i class="santa-ear right"></i><i class="santa-face"></i><i class="santa-beard"></i><i class="santa-hat"></i><i class="santa-brim"></i><i class="santa-pom"></i><i class="santa-eye left"></i><i class="santa-eye right"></i><i class="santa-brow left"></i><i class="santa-brow right"></i><i class="santa-cheek left"></i><i class="santa-cheek right"></i><i class="santa-smile"></i><i class="santa-moustache left"></i><i class="santa-moustache right"></i><i class="santa-nose"></i>';snowLayer.append(santa);
+  snowEventTimer=setTimeout(clearSnowSurprise,5500);
+ }
+ scheduleSnowSurprise();
+}
+function scheduleSnowSurprise(){
+ clearTimeout(snowSurpriseTimer);
+ if(snowLayer.hidden||document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ snowSurpriseTimer=setTimeout(runSnowSurprise,25000+Math.random()*22000);
+}
+// Keep the user's preference separate from rendering and the page lifecycle.
+let snowEnabled=false,snowSuspended=false;
+let snowGesture=null,snowHoldTimer=0,suppressSnowClickUntil=0,nextManualGag=0;
+function clearSnowHold(){
+ clearTimeout(snowHoldTimer);snowHoldTimer=0;snowGesture=null;
+}
+function resetSnowInput(){
+ clearSnowHold();suppressSnowClickUntil=0;
+}
+function stopSnowRendering(){
+ clearTimeout(snowSurpriseTimer);
+ snowPlanes.forEach(p=>p.layer.hidden=true);
+ clearSnowSurprise();
+ snowPlanes.forEach(p=>p.layer.replaceChildren());
+}
+function setSnowEnabled(enabled){
+ snowEnabled=Boolean(enabled);
+ snowToggle.setAttribute('aria-pressed',String(snowEnabled));
+ const label=snowEnabled?'Schneefall ausschalten':'Schneefall einschalten';
+ snowToggle.setAttribute('aria-label',label);snowToggle.title=label+' · Gedrückt halten für eine Überraschung';
+ stopSnowRendering();
+ if(snowEnabled&&!document.hidden&&!snowSuspended){
+  snowPlanes.forEach(p=>p.layer.hidden=false);
+  populateSnow();scheduleSnowSurprise();
+ }
+}
+function suspendSnow(){
+ resetSnowInput();
+ if(snowSuspended)return;
+ snowSuspended=true;stopSnowRendering();
+}
+function resumeSnow(){
+ if(document.hidden||!snowSuspended)return;
+ resetSnowInput();snowSuspended=false;
+ // Never infer the user's on/off choice from a hidden layer.
+ setSnowEnabled(snowEnabled);
+}
+document.addEventListener('visibilitychange',()=>document.hidden?suspendSnow():resumeSnow());
+window.addEventListener('pagehide',suspendSnow);
+window.addEventListener('pageshow',resumeSnow);
+window.addEventListener('focus',resumeSnow);
+window.addEventListener('blur',resetSnowInput);
+
+// A normal native click always toggles snow, even when a wake-up loses
+// pointerdown/pointerup events. Pointer events are used only for long press.
+snowToggle.addEventListener('pointerdown',e=>{
+ if(e.isPrimary===false||e.button!==0)return;
+ resetSnowInput();
+ snowGesture={x:e.clientX,y:e.clientY,id:e.pointerId,fired:false};
+ // Pointer capture is optional: Safari can discard captures when the screen locks.
+ try{snowToggle.setPointerCapture?.(e.pointerId)}catch{}
+ snowHoldTimer=setTimeout(()=>{
+  if(!snowGesture||snowGesture.id!==e.pointerId||document.hidden)return;
+  snowGesture.fired=true;suppressSnowClickUntil=Date.now()+1500;
+  if(!snowEnabled)setSnowEnabled(true);
+  runSnowSurprise(nextManualGag);
+  nextManualGag=(nextManualGag+1)%snowGagCount;
+ },700);
+});
+snowToggle.addEventListener('pointermove',e=>{
+ if(!snowGesture||snowGesture.id!==e.pointerId)return;
+ if(Math.hypot(e.clientX-snowGesture.x,e.clientY-snowGesture.y)>12){
+  clearTimeout(snowHoldTimer);snowHoldTimer=0;snowGesture.moved=true;
+ }
+});
+snowToggle.addEventListener('pointerup',e=>{
+ if(!snowGesture||snowGesture.id!==e.pointerId)return;
+ const suppress=snowGesture.fired||snowGesture.moved;
+ clearSnowHold();
+ suppressSnowClickUntil=suppress?Date.now()+1000:0;
+});
+function abandonSnowGesture(e){
+ if(snowGesture?.id===e.pointerId)resetSnowInput();
+}
+snowToggle.addEventListener('pointercancel',abandonSnowGesture);
+snowToggle.addEventListener('lostpointercapture',abandonSnowGesture);
+snowToggle.addEventListener('contextmenu',e=>e.preventDefault());
+snowToggle.addEventListener('selectstart',e=>e.preventDefault());
+document.querySelector('header').addEventListener('selectstart',e=>e.preventDefault());
+snowToggle.addEventListener('click',e=>{
+ if(Date.now()<suppressSnowClickUntil){
+  resetSnowInput();e.preventDefault();return;
+ }
+ resetSnowInput();
+ if(!document.hidden){
+  if(snowSuspended)resumeSnow();
+  setSnowEnabled(!snowEnabled);
+ }
+});
+</script></body></html>
