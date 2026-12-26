@@ -1,5 +1,5 @@
-"""Generate the fixed A4 landscape imposition and browser print fallback from the song data."""
-import json, re, subprocess, html, math
+"""Generate sequential A5 pages two-up on single-sided A4 landscape, plus the HTML fallback."""
+import json, re, subprocess, html, math, base64, io, sys
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
@@ -7,60 +7,133 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import black, Color
+from reportlab.graphics.barcode.qrencoder import QRCode, QRErrorCorrectLevel
+from PIL import Image, ImageDraw
 
 ROOT=Path(__file__).resolve().parent
-SOURCE=ROOT/'index.html'
-PDF=ROOT/'Weihnachtslieder-A5-Broschuere.pdf'
+SITE_DIR=ROOT if (ROOT/'index.html').is_file() else ROOT.parent/'dist'
+SOURCE=SITE_DIR/'index.html'
+MODES={
+    'voice': ('Gesang', 'Weihnachtslieder-Gesang.pdf', 'singender-elch.png'),
+    'piano': ('Klavier', 'Weihnachtslieder-A5-Broschuere.pdf', 'klavier-elch.png'),
+    'guitar': ('Gitarre', 'Weihnachtslieder-Gitarre.pdf', 'gitarren-elch.png'),
+}
+if len(sys.argv)==1:
+    for mode in MODES:
+        subprocess.run([sys.executable,__file__,mode],check=True)
+    sys.exit(0)
+MODE=sys.argv[1]
+LABEL,FILENAME,MOOSE=MODES[MODE]
+PDF=SITE_DIR/FILENAME
 data=json.loads(subprocess.check_output(['node','-e',"""
 const fs=require('fs'),vm=require('vm'),s=fs.readFileSync(process.argv[1],'utf8');
+const mode=process.argv[2];
 const data=s.slice(s.indexOf('const songs=['),s.indexOf('// Neue Lieder:'));
 const order=s.slice(s.indexOf('const preferredSongOrder='),s.indexOf('songOrder.forEach'));
-console.log(JSON.stringify(vm.runInNewContext(data+order+'songOrder.map(({song})=>song)')));
-""",str(SOURCE)],text=True))
-fontdir=Path('/usr/share/fonts/truetype/artifacts/lato')
-pdfmetrics.registerFont(TTFont('Book',str(fontdir/'Lato_400Regular.ttf')))
-pdfmetrics.registerFont(TTFont('BookBold',str(fontdir/'Lato_700Bold.ttf')))
+console.log(JSON.stringify(vm.runInNewContext(data+order+'songOrder.map(({song})=>({...song, verses: song.verses.map(v=>v.map(l=>'+(mode==='guitar'?'guitarLine(l,song)':'l')+'))}))')));
+""",str(SOURCE),MODE],text=True))
+if MODE=='voice':
+    for song in data:
+        song['verses']=[[re.sub(r'\[[^\]]+\]','',line) for line in verse] for verse in song['verses']]
+# Lato fonts may be supplied locally beside this script or installed system-wide.
+font_candidates=[
+    (ROOT/'Lato-Regular.ttf',ROOT/'Lato-Bold.ttf'),
+    (Path('/usr/share/fonts/truetype/lato/Lato-Regular.ttf'),Path('/usr/share/fonts/truetype/lato/Lato-Bold.ttf')),
+    (Path('/usr/share/fonts/truetype/artifacts/lato/Lato_400Regular.ttf'),Path('/usr/share/fonts/truetype/artifacts/lato/Lato_700Bold.ttf')),
+]
+font_pair=next(((regular,bold) for regular,bold in font_candidates if regular.is_file() and bold.is_file()),None)
+if not font_pair:
+    raise FileNotFoundError('Install Lato Regular and Lato Bold or place the two TTF files beside this script.')
+pdfmetrics.registerFont(TTFont('Book',str(font_pair[0])))
+pdfmetrics.registerFont(TTFont('BookBold',str(font_pair[1])))
 W,H=landscape(A4); PW=W/2; PH=H
-BODY=12; LEAD=15; GAP=11
-X=16*mm; RIGHT=13*mm; TITLE_Y=181*mm; CONTENT_Y=168*mm; MIN_Y=19*mm
+BODY=11.5; CHORD=8.5; LEAD=22; GAP=8
+X=16*mm; RIGHT=13*mm; TITLE_Y=181*mm; CONTENT_Y=165*mm; MIN_Y=19*mm
 gray=Color(.35,.35,.35)
+SITE_URL='https://stefanba.github.io/weihnachtslieder/'
+QR_SIZE=36*mm
+QR_BORDER=4
+qr=QRCode(None,QRErrorCorrectLevel.M)
+qr.addData(SITE_URL)
+qr.make()
+qr_modules=qr.modules
+qr_width=len(qr_modules)+2*QR_BORDER
 
-def clean(line): return re.sub(r'\[[^\]]+\]','',line)
-def wrap(line):
-    words=line.split(' '); out=[]; row=''
+def qr_png_data():
+    scale=10
+    img=Image.new('RGB',(qr_width*scale,qr_width*scale),'white')
+    draw=ImageDraw.Draw(img)
+    for y,row in enumerate(qr_modules,QR_BORDER):
+        for x,dark in enumerate(row,QR_BORDER):
+            if dark:
+                draw.rectangle((x*scale,y*scale,(x+1)*scale-1,(y+1)*scale-1),fill='black')
+    buf=io.BytesIO()
+    img.save(buf,format='PNG')
+    return 'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode('ascii')
+
+def draw_qr(x,y):
+    unit=QR_SIZE/qr_width
+    c.setFillColor(black)
+    for row,modules in enumerate(qr_modules,QR_BORDER):
+        for col,dark in enumerate(modules,QR_BORDER):
+            if dark:
+                c.rect(x+col*unit,y+(qr_width-row-1)*unit,unit,unit,fill=1,stroke=0)
+    c.linkURL(SITE_URL,(x,y,x+QR_SIZE,y+QR_SIZE),relative=1,thickness=0)
+
+
+def wrap_chords(raw):
+    # Each lyric syllable retains the exact chord anchor; wrap only between words.
+    words=[]; current=[]; chord=None
+    for token in re.split(r'(\[[^\]]+\]| +)',raw):
+        if not token: continue
+        if token.startswith('['):
+            chord=token[1:-1]
+        elif token.isspace():
+            if current: words.append(current); current=[]
+        else:
+            current.append((chord or '',token))
+            chord=None
+    if current: words.append(current)
+    rows=[]; row=[]; x=0
+    space=pdfmetrics.stringWidth(' ','Book',BODY)
     for word in words:
-        candidate=(row+' '+word).strip() if row else word
-        if row and pdfmetrics.stringWidth(candidate,'Book',BODY)>PW-X-RIGHT:
-            out.append(row); row=word
-        else: row=candidate
-    out.append(row)
-    return out
+        units=[]; width=0
+        for chord,lyric in word:
+            lw=pdfmetrics.stringWidth(lyric,'Book',BODY)
+            cw=pdfmetrics.stringWidth(chord,'BookBold',CHORD)
+            w=max(lw,cw+1 if chord else 0)
+            units.append((width,chord,lyric));width+=w
+        if row and x+space+width>PW-X-RIGHT:
+            rows.append(row);row=[];x=0
+        if row:x+=space
+        row.extend((x+dx,ch,ly) for dx,ch,ly in units)
+        x+=width
+    if row:rows.append(row)
+    return rows
 pages=[{'kind':'cover'},{'kind':'index'}]
 toc=[]
 for number,song in enumerate(data,1):
-    stanzas=[(i+1,[line for raw in stanza for line in wrap(clean(raw))]) for i,stanza in enumerate(song['verses'])]
+    stanzas=[(i+1,[line for raw in stanza for line in wrap_chords(raw)]) for i,stanza in enumerate(song['verses'])]
     toc.append((number,song['title'],len(pages)+1))
     chunk=[]; y=CONTENT_Y; continued=False
     for stanza in stanzas:
         height=len(stanza[1])*LEAD
         if chunk and y-height<MIN_Y:
-            pages.append(dict(kind='song',number=number,title=song['title'],continued=continued,verses=chunk))
+            pages.append(dict(kind='song',number=number,title=song['title'],key=song['key'],capo=song['capo'],continued=continued,verses=chunk))
             y=CONTENT_Y;chunk=[];continued=True
         if y-height<MIN_Y:raise ValueError(f'Stanza too long: {song["title"]}')
         chunk.append(stanza);y-=height+GAP
-    pages.append(dict(kind='song',number=number,title=song['title'],continued=continued,verses=chunk))
-while (len(pages)+1)%4:pages.append({'kind':'blank'})
-pages.append({'kind':'back'})
+    pages.append(dict(kind='song',number=number,title=song['title'],key=song['key'],capo=song['capo'],continued=continued,verses=chunk))
+# Two consecutive A5 pages per A4 sheet, for cutting and stapling.
+while len(pages)%2:pages.append({'kind':'blank'})
 N=len(pages)
-pairs=[]
-for i in range(N//4):
-    pairs.extend([(N-2*i,1+2*i),(2+2*i,N-1-2*i)])
-assert sorted(n for pair in pairs for n in pair)==list(range(1,N+1))
+pairs=[(i,i+1) for i in range(1,N+1,2)]
+assert [n for pair in pairs for n in pair]==list(range(1,N+1))
 c=canvas.Canvas(str(PDF),pagesize=(W,H),pageCompression=1)
-c.setTitle('Weihnachtslieder – A5-Broschüre')
+c.setTitle(f'Weihnachtslieder – {LABEL} (A5, 2 auf 1)')
 c.setAuthor('Weihnachtslieder')
 c.setViewerPreference('PrintScaling','None')
-c.setViewerPreference('Duplex','DuplexFlipShortEdge')
+c.setViewerPreference('Duplex','Simplex')
 
 def line(x1,y1,x2,y2,weight=.55,color=black):
     c.setStrokeColor(color);c.setLineWidth(weight);c.line(x1,y1,x2,y2)
@@ -99,12 +172,12 @@ def draw_page(page,n):
     if kind=='cover':
         c.setStrokeColor(black);c.setLineWidth(.75);c.roundRect(12*mm,12*mm,PW-24*mm,PH-24*mm,2*mm,stroke=1,fill=0)
         ornament(194*mm)
-        tree(PW/2,130*mm,1.12)
-        text(PW/2,112*mm,'Weihnachtslieder',28,'BookBold',True)
-        text(PW/2,97*mm,'Zum gemeinsamen Singen',13,center=True)
-        line(PW/2-20*mm,88*mm,PW/2+20*mm,88*mm,.55)
-        text(PW/2,77*mm,f'{len(data)} Weihnachtslieder',11,center=True)
-        ornament(27*mm)
+        text(PW/2,174*mm,'Weihnachtslieder',29,'BookBold',True)
+        text(PW/2,165*mm,LABEL,15,'BookBold',True)
+        c.drawImage(str(SITE_DIR/MOOSE),(PW-84*mm)/2,76*mm,84*mm,84*mm,preserveAspectRatio=True,anchor='c')
+        draw_qr((PW-QR_SIZE)/2,27*mm)
+        text(PW/2,23.5*mm,'Online öffnen',8.5,center=True)
+        ornament(17*mm)
     elif kind=='back':
         ornament(111*mm);text(PW/2,98*mm,'Frohe Weihnachten',17,'BookBold',True);tree(PW/2,59*mm,.45)
     elif kind=='index':
@@ -118,6 +191,9 @@ def draw_page(page,n):
         footer(n)
     elif kind=='song':
         ornament(195*mm)
+        text(X,174*mm,page['key'],9,'Book',color=gray)
+        if MODE=='guitar':
+            c.setFont('BookBold',9);c.setFillColor(gray);c.drawRightString(PW-RIGHT,174*mm,f'Capo {page["capo"]}' if page['capo'] else 'Ohne Capo')
         title=f'{page["number"]}. {page["title"]}'
         if page['continued']:title+=' (Fortsetzung)'
         size=20
@@ -128,7 +204,10 @@ def draw_page(page,n):
         for vi,ls in page['verses']:
             text(X-5*mm,y,str(vi),8.5,'BookBold',color=gray)
             for ln in ls:
-                text(X,y,ln);y-=LEAD
+                for dx,ch,ly in ln:
+                    if ch:text(X+dx,y+11,ch,CHORD,'BookBold')
+                    text(X+dx,y,ly)
+                y-=LEAD
             y-=GAP
         assert y+GAP>=MIN_Y-1
         footer(n)
@@ -136,22 +215,26 @@ def draw_page(page,n):
 for left,right in pairs:
     for side,n in enumerate((left,right)):
         c.saveState();c.translate(side*PW,0);draw_page(pages[n-1],n);c.restoreState()
+    # Fine crop marks at the top and bottom of the centre cut.
+    line(PW,3*mm,PW,7*mm,.4,gray)
+    line(PW,H-7*mm,PW,H-3*mm,.4,gray)
     c.showPage()
 c.save()
-print(f'{N} logical A5 pages, {len(pairs)} A4 sides, {N//4} sheets, imposition {pairs}')
+print(f'{N} logical A5 pages, {len(pairs)} single-sided A4 sheets, placement {pairs}')
 for n,p in enumerate(pages,1):print(n,p['kind'],p.get('title',''),[v[0] for v in p.get('verses',[])])
+if MODE!='piano':sys.exit(0)
 # A fixed browser-print fallback with the same logical order and verse breaks.
 esc=html.escape
 orn='<span class="book-ornament" aria-hidden="true">✧</span>'
 def markup(page,n):
     kind=page['kind']
-    if kind=='cover': body=f'<div class="book-cover">{orn}<div class="book-tree" aria-hidden="true">☆</div><h1>Weihnachtslieder</h1><p>Zum gemeinsamen Singen</p><p>{len(data)} Weihnachtslieder</p>{orn}</div>'
+    if kind=='cover': body=f'<div class="book-cover">{orn}<h1>Weihnachtslieder</h1><p>{LABEL}</p><img class="book-moose" src="{MOOSE}" alt="Klavierspielender Elch mit Zipfelmütze"><a class="book-qr" href="{SITE_URL}"><img src="{qr_png_data()}" alt="QR-Code zur Website"><span>Online öffnen</span></a>{orn}</div>'
     elif kind=='back':body=f'<div class="book-back">{orn}<h2>Frohe Weihnachten</h2>{orn}</div>'
     elif kind=='index':
         body=f'{orn}<h2>Liedverzeichnis</h2><ol class="book-toc">'+''.join(f'<li><span>{i}. {esc(t)}</span><span>{num}</span></li>' for i,t,num in toc)+'</ol>'
     elif kind=='song':
         title=f'{page["number"]}. {page["title"]}'+(' (Fortsetzung)' if page['continued'] else '')
-        body=f'{orn}<h2>{esc(title)}</h2>'+''.join(f'<div class="book-verse"><small>{v}</small><div>'+''.join(f'<div>{esc(l)}</div>' for l in ls)+'</div></div>' for v,ls in page['verses'])
+        body=f'{orn}<span class="book-key">{esc(page["key"])}</span><h2>{esc(title)}</h2>'+''.join(f'<div class="book-verse"><small>{v}</small><div>'+''.join('<div class="book-chord-line">'+''.join(f'<span class="book-segment" style="left:{dx:.3f}pt"><b>{esc(ch)}</b><span>{esc(ly)}</span></span>' for dx,ch,ly in l)+'</div>' for l in ls)+'</div></div>' for v,ls in page['verses'])
     else:body=''
     if kind in ('song','index'):body+=f'<div class="book-folio">{orn}{n}</div>'
     return f'<section class="book-leaf book-{kind}">{body}</section>'
