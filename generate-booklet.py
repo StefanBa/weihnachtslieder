@@ -9,10 +9,12 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import black, Color
 from reportlab.graphics.barcode.qrencoder import QRCode, QRErrorCorrectLevel
 from PIL import Image, ImageDraw
+from fontTools.svgLib.path import parse_path
+from fontTools.pens.recordingPen import RecordingPen
+from xml.etree import ElementTree as ET
 
 ROOT=Path(__file__).resolve().parent
-SITE_DIR=ROOT if (ROOT/'index.html').is_file() else ROOT.parent/'dist'
-SOURCE=SITE_DIR/'index.html'
+SOURCE=ROOT/'index.html'
 MODES={
     'voice': ('Gesang', 'Weihnachtslieder-Gesang.pdf', 'singender-elch.png'),
     'piano': ('Klavier', 'Weihnachtslieder-A5-Broschuere.pdf', 'klavier-elch.png'),
@@ -24,7 +26,7 @@ if len(sys.argv)==1:
     sys.exit(0)
 MODE=sys.argv[1]
 LABEL,FILENAME,MOOSE=MODES[MODE]
-PDF=SITE_DIR/FILENAME
+PDF=ROOT/FILENAME
 data=json.loads(subprocess.check_output(['node','-e',"""
 const fs=require('fs'),vm=require('vm'),s=fs.readFileSync(process.argv[1],'utf8');
 const mode=process.argv[2];
@@ -35,17 +37,9 @@ console.log(JSON.stringify(vm.runInNewContext(data+order+'songOrder.map(({song})
 if MODE=='voice':
     for song in data:
         song['verses']=[[re.sub(r'\[[^\]]+\]','',line) for line in verse] for verse in song['verses']]
-# Lato fonts may be supplied locally beside this script or installed system-wide.
-font_candidates=[
-    (ROOT/'Lato-Regular.ttf',ROOT/'Lato-Bold.ttf'),
-    (Path('/usr/share/fonts/truetype/lato/Lato-Regular.ttf'),Path('/usr/share/fonts/truetype/lato/Lato-Bold.ttf')),
-    (Path('/usr/share/fonts/truetype/artifacts/lato/Lato_400Regular.ttf'),Path('/usr/share/fonts/truetype/artifacts/lato/Lato_700Bold.ttf')),
-]
-font_pair=next(((regular,bold) for regular,bold in font_candidates if regular.is_file() and bold.is_file()),None)
-if not font_pair:
-    raise FileNotFoundError('Install Lato Regular and Lato Bold or place the two TTF files beside this script.')
-pdfmetrics.registerFont(TTFont('Book',str(font_pair[0])))
-pdfmetrics.registerFont(TTFont('BookBold',str(font_pair[1])))
+fontdir=Path('/usr/share/fonts/truetype/artifacts/lato')
+pdfmetrics.registerFont(TTFont('Book',str(fontdir/'Lato_400Regular.ttf')))
+pdfmetrics.registerFont(TTFont('BookBold',str(fontdir/'Lato_700Bold.ttf')))
 W,H=landscape(A4); PW=W/2; PH=H
 BODY=11.5; CHORD=8.5; LEAD=22; GAP=8
 X=16*mm; RIGHT=13*mm; TITLE_Y=181*mm; CONTENT_Y=165*mm; MIN_Y=19*mm
@@ -53,6 +47,13 @@ gray=Color(.35,.35,.35)
 SITE_URL='https://stefanba.github.io/weihnachtslieder/'
 QR_SIZE=36*mm
 QR_BORDER=4
+# Reuse the website's actual control symbols, rather than an approximate icon font.
+CONTROLS=[('songSelect','Liedauswahl'),('fontSize','Grosse Schrift'),('snowToggle','Neige surprise')]
+SITE_HTML=SOURCE.read_text()
+def control_svg(button_id):
+    button=re.search(r'<button[^>]*id="'+re.escape(button_id)+r'"[^>]*>(.*?)</button>',SITE_HTML,re.S).group(1)
+    return re.search(r'<svg\b.*?</svg>',button,re.S).group(0)
+
 qr=QRCode(None,QRErrorCorrectLevel.M)
 qr.addData(SITE_URL)
 qr.make()
@@ -80,6 +81,31 @@ def draw_qr(x,y):
                 c.rect(x+col*unit,y+(qr_width-row-1)*unit,unit,unit,fill=1,stroke=0)
     c.linkURL(SITE_URL,(x,y,x+QR_SIZE,y+QR_SIZE),relative=1,thickness=0)
 
+
+def draw_control(cx,cy,button_id,label):
+    c.setStrokeColor(black);c.setLineWidth(.65)
+    c.circle(cx,cy,5.2*mm,stroke=1,fill=0)
+    svg=ET.fromstring(control_svg(button_id))
+    size=6.9*mm
+    c.saveState()
+    c.translate(cx-size/2,cy+size/2);c.scale(size/24,-size/24)
+    c.setStrokeColor(black);c.setLineWidth(float(svg.attrib.get('stroke-width','1.8')))
+    c.setLineCap(1);c.setLineJoin(1)
+    for element in svg:
+        tag=element.tag.split('}')[-1]
+        if tag=='circle':
+            c.circle(float(element.attrib['cx']),float(element.attrib['cy']),float(element.attrib['r']),stroke=1,fill=0)
+        elif tag=='path':
+            pen=RecordingPen();parse_path(element.attrib['d'],pen)
+            p=c.beginPath()
+            for op,args in pen.value:
+                if op=='moveTo':p.moveTo(*args[0])
+                elif op=='lineTo':p.lineTo(*args[0])
+                elif op=='curveTo':p.curveTo(*(v for point in args for v in point))
+                elif op=='closePath':p.close()
+            c.drawPath(p,stroke=1,fill=0)
+    c.restoreState()
+    text(cx+8.4*mm,cy-1.2*mm,label,11,'BookBold')
 
 def wrap_chords(raw):
     # Each lyric syllable retains the exact chord anchor; wrap only between words.
@@ -174,9 +200,11 @@ def draw_page(page,n):
         ornament(194*mm)
         text(PW/2,174*mm,'Weihnachtslieder',29,'BookBold',True)
         text(PW/2,165*mm,LABEL,15,'BookBold',True)
-        c.drawImage(str(SITE_DIR/MOOSE),(PW-84*mm)/2,76*mm,84*mm,84*mm,preserveAspectRatio=True,anchor='c')
-        draw_qr((PW-QR_SIZE)/2,27*mm)
-        text(PW/2,23.5*mm,'Online öffnen',8.5,center=True)
+        c.drawImage(str(ROOT/MOOSE),(PW-84*mm)/2,76*mm,84*mm,84*mm,preserveAspectRatio=True,anchor='c')
+        draw_qr(24*mm,27*mm)
+        text(42*mm,23.5*mm,'Online öffnen',9.5,'BookBold',True)
+        for i,(button_id,label) in enumerate(CONTROLS):
+            draw_control(76*mm,(59-i*13)*mm,button_id,label)
         ornament(17*mm)
     elif kind=='back':
         ornament(111*mm);text(PW/2,98*mm,'Frohe Weihnachten',17,'BookBold',True);tree(PW/2,59*mm,.45)
@@ -228,7 +256,9 @@ esc=html.escape
 orn='<span class="book-ornament" aria-hidden="true">✧</span>'
 def markup(page,n):
     kind=page['kind']
-    if kind=='cover': body=f'<div class="book-cover">{orn}<h1>Weihnachtslieder</h1><p>{LABEL}</p><img class="book-moose" src="{MOOSE}" alt="Klavierspielender Elch mit Zipfelmütze"><a class="book-qr" href="{SITE_URL}"><img src="{qr_png_data()}" alt="QR-Code zur Website"><span>Online öffnen</span></a>{orn}</div>'
+    if kind=='cover':
+        controls=''.join(f'<div class="book-control"><span class="book-control-icon">{control_svg(button_id)}</span><span>{label}</span></div>' for button_id,label in CONTROLS)
+        body=f'<div class="book-cover">{orn}<h1>Weihnachtslieder</h1><p>{LABEL}</p><img class="book-moose" src="{MOOSE}" alt="Klavierspielender Elch mit Zipfelmütze"><div class="book-online"><a class="book-qr" href="{SITE_URL}"><img src="{qr_png_data()}" alt="QR-Code zur Website"><span>Online öffnen</span></a><div class="book-controls">{controls}</div></div>{orn}</div>'
     elif kind=='back':body=f'<div class="book-back">{orn}<h2>Frohe Weihnachten</h2>{orn}</div>'
     elif kind=='index':
         body=f'{orn}<h2>Liedverzeichnis</h2><ol class="book-toc">'+''.join(f'<li><span>{i}. {esc(t)}</span><span>{num}</span></li>' for i,t,num in toc)+'</ol>'
