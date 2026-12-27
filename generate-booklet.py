@@ -84,9 +84,9 @@ def draw_qr(x,y):
 
 def draw_control(cx,cy,button_id,label):
     c.setStrokeColor(black);c.setLineWidth(.65)
-    c.circle(cx,cy,5.2*mm,stroke=1,fill=0)
+    c.circle(cx,cy,4.2*mm,stroke=1,fill=0)
     svg=ET.fromstring(control_svg(button_id))
-    size=6.9*mm
+    size=5.8*mm
     c.saveState()
     c.translate(cx-size/2,cy+size/2);c.scale(size/24,-size/24)
     c.setStrokeColor(black);c.setLineWidth(float(svg.attrib.get('stroke-width','1.8')))
@@ -105,7 +105,7 @@ def draw_control(cx,cy,button_id,label):
                 elif op=='closePath':p.close()
             c.drawPath(p,stroke=1,fill=0)
     c.restoreState()
-    text(cx+8.4*mm,cy-1.2*mm,label,11,'BookBold')
+    text(cx+6.7*mm,cy-1.1*mm,label,10,'BookBold')
 
 def wrap_chords(raw):
     # Each lyric syllable retains the exact chord anchor; wrap only between words.
@@ -200,11 +200,20 @@ def draw_page(page,n):
         ornament(194*mm)
         text(PW/2,174*mm,'Weihnachtslieder',29,'BookBold',True)
         text(PW/2,165*mm,LABEL,15,'BookBold',True)
-        c.drawImage(str(ROOT/MOOSE),(PW-84*mm)/2,76*mm,84*mm,84*mm,preserveAspectRatio=True,anchor='c')
-        draw_qr(24*mm,27*mm)
-        text(42*mm,23.5*mm,'Online öffnen',9.5,'BookBold',True)
+        c.drawImage(str(ROOT/MOOSE),(PW-84*mm)/2,78*mm,84*mm,84*mm,preserveAspectRatio=True,anchor='c')
+        # Compact frameless group, centred by its visible content.
+        quiet=QR_BORDER*QR_SIZE/qr_width
+        visible=QR_SIZE-2*quiet
+        label_width=max(pdfmetrics.stringWidth(label,'BookBold',10) for _,label in CONTROLS)
+        content_width=visible+8*mm+8.4*mm+2.5*mm+label_width
+        left=(PW-content_width)/2
+        qr_x,qr_y=left-quiet,31*mm
+        icon_x=left+visible+8*mm+4.2*mm
+        text(qr_x+QR_SIZE/2,28*mm,'Online öffnen',10,'BookBold',True)
+        draw_qr(qr_x,qr_y)
+        icon_top=qr_y+QR_SIZE-quiet
         for i,(button_id,label) in enumerate(CONTROLS):
-            draw_control(76*mm,(59-i*13)*mm,button_id,label)
+            draw_control(icon_x,icon_top-4.2*mm-i*(visible-8.4*mm)/2,button_id,label)
         ornament(17*mm)
     elif kind=='back':
         ornament(111*mm);text(PW/2,98*mm,'Frohe Weihnachten',17,'BookBold',True);tree(PW/2,59*mm,.45)
@@ -258,7 +267,7 @@ def markup(page,n):
     kind=page['kind']
     if kind=='cover':
         controls=''.join(f'<div class="book-control"><span class="book-control-icon">{control_svg(button_id)}</span><span>{label}</span></div>' for button_id,label in CONTROLS)
-        body=f'<div class="book-cover">{orn}<h1>Weihnachtslieder</h1><p>{LABEL}</p><img class="book-moose" src="{MOOSE}" alt="Klavierspielender Elch mit Zipfelmütze"><div class="book-online"><a class="book-qr" href="{SITE_URL}"><img src="{qr_png_data()}" alt="QR-Code zur Website"><span>Online öffnen</span></a><div class="book-controls">{controls}</div></div>{orn}</div>'
+        body=f'<div class="book-cover">{orn}<h1>Weihnachtslieder</h1><p>{LABEL}</p><img class="book-moose" src="{MOOSE}" alt="Klavierspielender Elch mit Zipfelmütze"><div class="book-online"><a class="book-qr" href="{SITE_URL}"><img src="{qr_png_data()}" alt="QR-Code zur Website"><span class="book-online-title">Online öffnen</span></a><div class="book-controls">{controls}</div></div>{orn}</div>'
     elif kind=='back':body=f'<div class="book-back">{orn}<h2>Frohe Weihnachten</h2>{orn}</div>'
     elif kind=='index':
         body=f'{orn}<h2>Liedverzeichnis</h2><ol class="book-toc">'+''.join(f'<li><span>{i}. {esc(t)}</span><span>{num}</span></li>' for i,t,num in toc)+'</ol>'
