@@ -795,8 +795,11 @@ function unlockMenuScroll(){
  if(Math.abs(window.scrollY-y)>.5)window.scrollTo({top:y,behavior:'instant'});
 }
 function closeSongMenu(){
- if(songMenu.open)songMenu.close();
+ // Keep the background stable while the native dialog is open (notably on iOS).
+ // Apply the pending layout once, after unlocking scrolling and before the dialog disappears.
  unlockMenuScroll();
+ if(lastRenderedMode!==chordMode)preserveReadingPosition(()=>render());
+ if(songMenu.open)songMenu.close();
 }
 function openSongMenu(){
  if(songMenu.open)return;
@@ -824,7 +827,7 @@ songOrder.forEach(({song,i},order)=>{
 select.onclick=openSongMenu;
 closeMenuButton.onclick=closeSongMenu;
 songMenu.addEventListener('cancel',e=>{e.preventDefault();closeSongMenu()});
-songMenu.addEventListener('close',()=>{unlockMenuScroll();select.setAttribute('aria-expanded','false');select.focus({preventScroll:true})});
+songMenu.addEventListener('close',()=>{unlockMenuScroll();if(lastRenderedMode!==chordMode)preserveReadingPosition(()=>render());select.setAttribute('aria-expanded','false');select.focus({preventScroll:true})});
 songMenu.addEventListener('click',e=>{if(e.target===songMenu){const r=songMenu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSongMenu()}});
 songMenuList.addEventListener('keydown',e=>{
  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
@@ -834,7 +837,7 @@ songMenuList.addEventListener('keydown',e=>{
 
 let chordMode='off',preferredInstrument='piano',largeFont=false;
 try{const stored=localStorage.getItem('songbookInstrumentMode');if(['off','piano','guitar'].includes(stored))chordMode=stored;else if(localStorage.getItem('songbookDefaultsV2')==='1'&&localStorage.getItem('chords')==='on')chordMode='guitar';const pref=localStorage.getItem('songbookPreferredInstrument');if(['guitar','piano'].includes(pref))preferredInstrument=pref;if(chordMode!=='off')preferredInstrument=chordMode;if(localStorage.getItem('songbookPianoDefaultV1')!=='1'){preferredInstrument='piano';if(chordMode!=='off')chordMode='piano'}largeFont=localStorage.getItem('songbookGrosiMode')==='1'}catch{}
-let lastRenderedMode=null;
+let lastRenderedMode=null,lastChordLabelsMode="piano";
 function activeSongIndex(tops,target){
  let index=0;for(let i=0;i<tops.length;i++){if(tops[i]<=target)index=i;else break}return index;
 }
@@ -850,43 +853,74 @@ function updateCurrentSong(){
 
 // Taps must not leave a focus ring behind; keyboard navigation retains a visible ring.
 document.addEventListener('pointerdown',()=>document.documentElement.classList.add('pointer-input'),{capture:true,passive:true});
-// Identical tactile feedback on all floating controls, including iOS pointer input.
-const floatingTools=[...document.querySelectorAll('.floating-tool')];
-let pressedFloatingTool=null,pressedFloatingPointer=null;
-function releaseFloatingTool(e){
- if(e&&pressedFloatingPointer!==e.pointerId)return;
- pressedFloatingTool?.classList.remove('holding');
- pressedFloatingTool=null;pressedFloatingPointer=null;
+// All ordinary buttons activate on release, regardless of how long they were held.
+const ordinaryButtons=[...document.querySelectorAll('button:not(#snowToggle)')];
+let buttonGesture=null,suppressButtonClickUntil=0;
+function clearButtonGesture(){
+ buttonGesture?.button.classList.remove('holding');
+ buttonGesture=null;
 }
-for(const button of floatingTools){
+function cancelButtonGesture(e){
+ if(!buttonGesture||(e&&buttonGesture.id!==e.pointerId))return;
+ clearButtonGesture();
+ suppressButtonClickUntil=Date.now()+1100;
+}
+document.addEventListener('pointerdown',()=>{suppressButtonClickUntil=0},{capture:true,passive:true});
+for(const button of ordinaryButtons){
  button.addEventListener('pointerdown',e=>{
-  if(e.isPrimary===false||e.button!==0)return;
-  releaseFloatingTool();
-  pressedFloatingTool=button;pressedFloatingPointer=e.pointerId;
-  button.classList.add('holding');
- },{passive:true});
- button.addEventListener('pointerleave',releaseFloatingTool,{passive:true});
- button.addEventListener('lostpointercapture',releaseFloatingTool,{passive:true});
+  if(e.isPrimary===false||e.button!==0||button.disabled)return;
+  clearButtonGesture();
+  e.preventDefault();
+  buttonGesture={button,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  if(button.classList.contains('floating-tool'))button.classList.add('holding');
+ },{passive:false});
+ button.addEventListener('contextmenu',e=>e.preventDefault());
+ button.addEventListener('selectstart',e=>e.preventDefault());
 }
-window.addEventListener('pointerup',releaseFloatingTool,{capture:true,passive:true});
-window.addEventListener('pointercancel',releaseFloatingTool,{capture:true,passive:true});
-window.addEventListener('blur',()=>releaseFloatingTool());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseFloatingTool()});
+window.addEventListener('pointermove',e=>{
+ if(!buttonGesture||buttonGesture.id!==e.pointerId||buttonGesture.moved)return;
+ if(Math.hypot(e.clientX-buttonGesture.x,e.clientY-buttonGesture.y)>22){
+  buttonGesture.moved=true;
+  buttonGesture.button.classList.remove('holding');
+ }
+},{capture:true,passive:true});
+window.addEventListener('pointerup',e=>{
+ if(!buttonGesture||buttonGesture.id!==e.pointerId)return;
+ const g=buttonGesture;
+ clearButtonGesture();
+ suppressButtonClickUntil=Date.now()+1100;
+ e.preventDefault();
+ if(!g.moved&&g.button.isConnected&&!g.button.disabled)g.button.click();
+},{capture:true,passive:false});
+window.addEventListener('pointercancel',cancelButtonGesture,{capture:true,passive:true});
+window.addEventListener('blur',()=>cancelButtonGesture());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelButtonGesture()});
+// The explicit release above may be followed by a browser-generated click.
+// Keep keyboard/assistive clicks and the synthetic button.click() working.
+document.addEventListener('click',e=>{
+ if(e.detail>0&&Date.now()<suppressButtonClickUntil){
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},{capture:true});
 
 document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow')||e.key==='Enter'||e.key===' ')document.documentElement.classList.remove('pointer-input')},{capture:true});
 const toggle=document.querySelector('#toggle'),instrumentMode=document.querySelector('#instrumentMode'),fontSize=document.querySelector('#fontSize');
-function render(){
- document.body.classList.toggle('no-chords',chordMode==='off');
- document.body.classList.toggle('guitar-mode',chordMode==='guitar');
+function render(deferLayout=false){
  const active=chordMode!=='off';
  toggle.setAttribute('aria-pressed',String(active));toggle.setAttribute('aria-label',active?'Akkorde ausblenden':'Akkorde einblenden');toggle.title=active?'Akkorde ausblenden':'Akkorde einblenden';
- instrumentMode.hidden=!active;instrumentMode.dataset.mode=preferredInstrument;
- const instrumentLabel=preferredInstrument==='guitar'?'Gitarre – zu Klavier wechseln':'Klavier – zu Gitarre wechseln';
- instrumentMode.setAttribute('aria-label',instrumentLabel);instrumentMode.title=instrumentLabel;
- if(lastRenderedMode!==chordMode&&chordMode!=='off'){
-  for(const label of main.querySelectorAll('.chord'))label.textContent=(chordMode==='guitar'?label.dataset.guitar:label.dataset.original)||' ';
+ if(!deferLayout){
+  // Do not rewrite thousands of labels when just showing/hiding the same instrument.
+  if(active&&lastChordLabelsMode!==chordMode){
+   for(const label of main.querySelectorAll('.chord'))label.textContent=(chordMode==='guitar'?label.dataset.guitar:label.dataset.original)||' ';
+   lastChordLabelsMode=chordMode;
+  }
+  document.body.classList.toggle('no-chords',!active);
+  document.body.classList.toggle('guitar-mode',chordMode==='guitar');
+  instrumentMode.hidden=!active;instrumentMode.dataset.mode=preferredInstrument;
+  const instrumentLabel=preferredInstrument==='guitar'?'Gitarre – zu Klavier wechseln':'Klavier – zu Gitarre wechseln';
+  instrumentMode.setAttribute('aria-label',instrumentLabel);instrumentMode.title=instrumentLabel;
+  lastRenderedMode=chordMode;
  }
- lastRenderedMode=chordMode;
  document.documentElement.style.setProperty('--lyric-size',largeFont?'1.6875rem':'1.125rem');fontSize.setAttribute('aria-pressed',String(largeFont));fontSize.setAttribute('aria-label',largeFont?'Kleine Schrift einschalten':'Grosse Schrift einschalten');fontSize.title=largeFont?'Kleine Schrift einschalten':'Grosse Schrift einschalten';
  try{localStorage.setItem('songbookGrosiMode',largeFont?'1':'0');localStorage.setItem('songbookInstrumentMode',chordMode);localStorage.setItem('songbookPreferredInstrument',preferredInstrument);localStorage.setItem('songbookPianoDefaultV1','1');localStorage.setItem('chords',chordMode==='off'?'off':'on');localStorage.setItem('songbookDefaultsV2','1')}catch{}
 }
@@ -917,7 +951,7 @@ function preserveReadingPosition(change){
  if(anchor&&Number.isFinite(before)){
    const after=anchor.getBoundingClientRect().top;
    const delta=after-before;
-   if(Math.abs(delta)>0.5)window.scrollBy(0,delta);
+   if(Math.abs(delta)>0.5)window.scrollTo({top:window.scrollY+delta,behavior:'instant'});
  }
  if(menuScrollY!==null)menuScrollY=window.scrollY;
  requestAnimationFrame(()=>{
@@ -927,7 +961,10 @@ function preserveReadingPosition(change){
    updateCurrentSong();
  });
 }
-toggle.onclick=()=>preserveReadingPosition(()=>{chordMode=chordMode==='off'?preferredInstrument:'off';render()});
+toggle.onclick=()=>{
+ const change=()=>{chordMode=chordMode==='off'?preferredInstrument:'off';render(songMenu.open)};
+ if(songMenu.open)change();else preserveReadingPosition(change);
+};
 instrumentMode.onclick=()=>preserveReadingPosition(()=>{if(chordMode==='off')return;preferredInstrument=chordMode==='guitar'?'piano':'guitar';chordMode=preferredInstrument;render()});
 fontSize.onclick=()=>preserveReadingPosition(()=>{largeFont=!largeFont;render()});render();
 
@@ -1446,11 +1483,12 @@ snowToggle.addEventListener('pointerdown',e=>{
  snowToggle.classList.add('holding');
  try{snowToggle.setPointerCapture?.(e.pointerId)}catch{}
  const id=e.pointerId;
+ // Without visible chords there is no long-press action or time limit on a normal tap.
+ if(!snowSurprisesEnabled||chordMode==='off')return;
  snowHoldTimer=setTimeout(()=>{
-  if(!snowGesture||snowGesture.id!==id||snowGesture.moved||document.hidden)return;
+  if(!snowGesture||snowGesture.id!==id||snowGesture.moved||document.hidden||!snowSurprisesEnabled||chordMode==='off')return;
   snowGesture.fired=true;suppressSnowClickUntil=Infinity;
   snowToggle.classList.remove('holding');
-  if(!snowSurprisesEnabled||chordMode==='off')return;
   if(snowSuspended)resumeSnow();
   if(!snowEnabled)setSnowEnabled(true);
   const gag=nextManualGag;
