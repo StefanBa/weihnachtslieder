@@ -104,6 +104,8 @@ footer{max-width:760px;margin:auto;padding:18px;color:#53685d;font-size:.9rem}
 }
 
 #snowToggle,.floating-tool{position:fixed;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:7;display:grid;place-items:center;width:54px;height:54px;padding:0;border:1px solid #d5dfdf;border-radius:50%;background:#fafcfbeF;color:#78959e;box-shadow:0 2px 10px #193d3215;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#snowToggle{-webkit-appearance:none;appearance:none}
+#snowToggle>svg{position:absolute;display:block;left:50%;top:50%;width:29px;height:29px;transform:translate(-50%,-50%);margin:0}
 #snowToggle svg,#snowToggle svg *{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #snowToggle.holding{transform:scale(.93)}
 #snowToggle:focus,.floating-tool:focus{outline:none}
@@ -255,7 +257,7 @@ html:not(.pointer-input) #snowToggle:focus-visible,html:not(.pointer-input) .flo
 .gag-eaten.returning{animation:goat-letter-return .7s both}
 @keyframes goat-letter-return{from{opacity:0}to{opacity:1}}
 .gag-goat-track{top:0;bottom:0;overflow:hidden;z-index:1}
-.gag-goat{left:0;top:0;width:clamp(128px,18vw,160px);aspect-ratio:384/311;transform:translate3d(-180px,var(--goat-y),0);transition:transform var(--goat-travel,.24s) ease-in-out;pointer-events:none;filter:drop-shadow(0 3px 2px #3b352d25)}
+.gag-goat{left:0;top:0;width:clamp(128px,18vw,160px);aspect-ratio:384/311;visibility:hidden;transform:translate3d(-180px,0,0);transition:transform var(--goat-travel,.24s) ease-in-out;pointer-events:none;filter:drop-shadow(0 3px 2px #3b352d25)}
 .gag-goat img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .gag-goat .goat-body{clip-path:polygon(0 0,100% 0,100% 34%,93% 34%,85% 32%,80% 37%,80% 56%,100% 56%,100% 100%,0 100%)}
 .gag-goat .goat-jaw{clip-path:polygon(100% 34%,93% 34%,85% 32%,80% 37%,80% 56%,100% 56%);transform-origin:84% 33%}
@@ -1274,7 +1276,13 @@ function startGoat(){
   return {left:r.left-t.left,top:r.top-t.top,width:r.width,height:r.height};
  };
  const first=localRect(chosen[0]);
- goat.style.setProperty('--goat-y',(first.top+first.height/2-goatH*.38)+'px');
+ const entryY=first.top+first.height/2-goatH*.38;
+ // Set the actual starting pose without a transition: off the left edge at the lyric height.
+ goat.style.transition='none';
+ goat.style.transform='translate3d('+(-goatW-24)+'px,'+entryY+'px,0)';
+ goat.style.visibility='visible';
+ void goat.offsetWidth;
+ goat.style.removeProperty('transition');
  const moveTo=(c,ms)=>{
   const r=localRect(c);
   goat.style.setProperty('--goat-travel',ms+'ms');
@@ -1367,11 +1375,15 @@ function stopSnowRendering(){
  clearSnowSurprise();
  snowPlanes.forEach(p=>p.layer.replaceChildren());
 }
+function updateSnowHint(){
+ snowToggle.title=snowToggle.getAttribute('aria-label')+(snowSurprisesEnabled&&chordMode!=='off'?' · Gedrückt halten für eine Überraschung':'');
+}
+toggle.addEventListener('click',updateSnowHint);updateSnowHint();
 function setSnowEnabled(enabled){
  snowEnabled=Boolean(enabled);
  snowToggle.setAttribute('aria-pressed',String(snowEnabled));
  const label=snowEnabled?'Schneefall ausschalten':'Schneefall einschalten';
- snowToggle.setAttribute('aria-label',label);snowToggle.title=label+(snowSurprisesEnabled?' · Gedrückt halten für eine Überraschung':'');
+ snowToggle.setAttribute('aria-label',label);updateSnowHint();
  stopSnowRendering();
  if(snowEnabled&&!document.hidden&&!snowSuspended){
   snowBackground.hidden=false;
@@ -1415,7 +1427,7 @@ snowToggle.addEventListener('pointerdown',e=>{
   if(!snowGesture||snowGesture.id!==id||snowGesture.moved||document.hidden)return;
   snowGesture.fired=true;suppressSnowClickUntil=Infinity;
   snowToggle.classList.remove('holding');
-  if(!snowSurprisesEnabled)return;
+  if(!snowSurprisesEnabled||chordMode==='off')return;
   if(snowSuspended)resumeSnow();
   if(!snowEnabled)setSnowEnabled(true);
   const gag=nextManualGag;
