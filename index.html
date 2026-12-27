@@ -246,14 +246,14 @@ html:not(.pointer-input) #snowToggle:focus-visible,html:not(.pointer-input) .flo
 .gag-eaten{opacity:0}
 .gag-eaten.returning{animation:goat-letter-return .7s both}
 @keyframes goat-letter-return{from{opacity:0}to{opacity:1}}
-.gag-goat{left:0;top:0;width:clamp(128px,18vw,160px);aspect-ratio:1265/1024;transform:translate3d(-180px,var(--goat-y),0);transition:transform var(--goat-travel,.24s) ease-in-out;pointer-events:none}
-.gag-goat img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:92% 39%;filter:drop-shadow(0 3px 2px #3b352d25)}
-.gag-goat.walking img{animation:goat-step .25s ease-in-out infinite alternate}
-@keyframes goat-step{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
-.gag-goat.biting img{animation:goat-chomp .17s ease-in-out 2 alternate}
-@keyframes goat-chomp{from{transform:scaleY(1) rotate(-2deg)}to{transform:scaleY(.91) rotate(3deg) translateX(2px)}}
-.gag-goat-crumb{font-weight:700;color:#775e4b;font-size:15px;animation:goat-crumb .44s ease-out both}
-@keyframes goat-crumb{to{transform:translate(13px,24px) rotate(32deg) scale(.3);opacity:0}}
+.gag-goat{left:0;top:0;width:clamp(128px,18vw,160px);aspect-ratio:384/311;transform:translate3d(-180px,var(--goat-y),0);transition:transform var(--goat-travel,.24s) ease-in-out;pointer-events:none;filter:drop-shadow(0 3px 2px #3b352d25)}
+.gag-goat img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.gag-goat .goat-body{clip-path:polygon(0 0,100% 0,100% 34%,93% 34%,85% 32%,80% 37%,80% 56%,100% 56%,100% 100%,0 100%)}
+.gag-goat .goat-jaw{clip-path:polygon(100% 34%,93% 34%,85% 32%,80% 37%,80% 56%,100% 56%);transform-origin:84% 33%}
+.gag-goat.biting .goat-jaw{animation:goat-chomp .40s ease-in-out both}
+@keyframes goat-chomp{0%,100%{transform:rotate(0)}43%,65%{transform:rotate(-24deg) translateY(-1px)}}
+.gag-goat-crumb{font-weight:700;color:#775e4b;animation:goat-swallow .34s ease-in both}
+@keyframes goat-swallow{0%{transform:translate(0,0) scale(1);opacity:1}65%{transform:translate(var(--bite-x),-1px) scale(.68);opacity:1}100%{transform:translate(var(--bite-x),-1px) scale(.12);opacity:0}}
 .gag-lights{inset:5px;border:2px solid #41674d86;border-radius:24px;animation:light-frame 6.7s both}
 .gag-light{left:var(--lamp-x);top:var(--lamp-y);width:10px;height:17px;border-radius:45% 45% 48% 48%;background:radial-gradient(ellipse at 40% 35%,#fff6d6,var(--lamp-color) 65%);transform:rotate(var(--lamp-rot));box-shadow:0 0 12px var(--lamp-color);animation:light-blink 1.5s var(--lamp-delay) ease-in-out infinite alternate}
 .gag-light::before{content:'';position:absolute;top:-3px;left:2px;right:2px;height:5px;background:#46604d;border-radius:2px}
@@ -1253,28 +1253,30 @@ function startGoat(){
   const origin=document.createElement('span');origin.className='goat-letter';range.surroundContents(origin);
   c.origin=origin;goatLetters.push(origin);
  }
- const goat=gagStyle(gagElement('gag-goat walking','<img src="geissbock.webp" alt="" draggable="false" decoding="async">'),{'--goat-y':Math.max(0,target.y-40)+'px'});
+ const goat=gagStyle(gagElement('gag-goat','<img class="goat-jaw" src="geissbock.webp" alt="" draggable="false" decoding="async"><img class="goat-body" src="geissbock.webp" alt="" draggable="false" decoding="async">'),{'--goat-y':Math.max(0,target.y-40)+'px'});
  const goatW=goat.offsetWidth,goatH=goat.offsetHeight;
  const moveTo=(c,ms)=>{
   const r=c.origin.getBoundingClientRect();
   goat.style.setProperty('--goat-travel',ms+'ms');
-  goat.style.transform='translate3d('+((r.left+r.right)/2-goatW*.93)+'px,'+((r.top+r.bottom)/2-goatH*.39)+'px,0)';
+  goat.style.transform='translate3d('+((r.left+r.right)/2-goatW*1.02)+'px,'+((r.top+r.bottom)/2-goatH*.38)+'px,0)';
  };
  // Give the entry transform a painted frame before starting the transition.
  gagLater(()=>moveTo(chosen[0],850),75);
  chosen.forEach((c,i)=>{
-  const delay=950+i*350;
-  if(i)gagLater(()=>{goat.classList.remove('biting');moveTo(c,210)},delay-230);
+  const delay=950+i*570;
+  if(i)gagLater(()=>{goat.classList.remove('biting');moveTo(c,160)},delay-180);
   gagLater(()=>{
    c.origin.classList.add('gag-eaten');goat.classList.remove('biting');void goat.offsetWidth;goat.classList.add('biting');
    const r=c.origin.getBoundingClientRect();
    const crumb=gagElement('gag-goat-crumb');crumb.textContent=c.char;
    crumb.style.left=r.left+'px';crumb.style.top=r.top+'px';
-   gagLater(()=>crumb.remove(),500);
+   crumb.style.fontSize=getComputedStyle(c.origin).fontSize;
+   crumb.style.setProperty('--bite-x',(-goatW*.12)+'px');
+   gagLater(()=>crumb.remove(),350);
   },delay);
  });
- const done=950+(chosen.length-1)*350;
- gagLater(()=>{goat.classList.remove('biting');goat.style.setProperty('--goat-travel','900ms');goat.style.transform='translate3d('+(w+60)+'px,'+(target.y-goatH*.39)+'px,0)'},done+450);
+ const done=950+(chosen.length-1)*570;
+ gagLater(()=>{goat.classList.remove('biting');goat.style.setProperty('--goat-travel','900ms');goat.style.transform='translate3d('+(w+60)+'px,'+(target.y-goatH*.38)+'px,0)'},done+450);
  gagLater(()=>goatLetters.forEach(el=>el.classList.add('returning')),done+1400);
  finishGag(done+2250);
 }
