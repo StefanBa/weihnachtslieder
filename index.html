@@ -246,6 +246,7 @@ html:not(.pointer-input) #snowToggle:focus-visible,html:not(.pointer-input) .flo
 .gag-eaten{opacity:0}
 .gag-eaten.returning{animation:goat-letter-return .7s both}
 @keyframes goat-letter-return{from{opacity:0}to{opacity:1}}
+.gag-goat-track{top:0;bottom:0;overflow:hidden;z-index:1}
 .gag-goat{left:0;top:0;width:clamp(128px,18vw,160px);aspect-ratio:384/311;transform:translate3d(-180px,var(--goat-y),0);transition:transform var(--goat-travel,.24s) ease-in-out;pointer-events:none;filter:drop-shadow(0 3px 2px #3b352d25)}
 .gag-goat img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .gag-goat .goat-body{clip-path:polygon(0 0,100% 0,100% 34%,93% 34%,85% 32%,80% 37%,80% 56%,100% 56%,100% 100%,0 100%)}
@@ -1197,7 +1198,7 @@ function startIcicles(){
  }
  finishGag(6250);
 }
-let goatLetters=[];
+let goatLetters=[],goatLayoutWidth=0;
 function restoreGoatLetters(){
  const parents=new Set();
  for(const el of goatLetters){
@@ -1253,12 +1254,23 @@ function startGoat(){
   const origin=document.createElement('span');origin.className='goat-letter';range.surroundContents(origin);
   c.origin=origin;goatLetters.push(origin);
  }
- const goat=gagStyle(gagElement('gag-goat','<img class="goat-jaw" src="geissbock.webp" alt="" draggable="false" decoding="async"><img class="goat-body" src="geissbock.webp" alt="" draggable="false" decoding="async">'),{'--goat-y':Math.max(0,target.y-40)+'px'});
+ // A document-space overlay travels with the lyrics, with no scroll handler or per-frame layout work.
+ const track=gagElement('gag-goat-track','',main);
+ goatLayoutWidth=document.documentElement.clientWidth;
+ track.style.left=-main.getBoundingClientRect().left+'px';
+ track.style.width=goatLayoutWidth+'px';
+ const goat=gagElement('gag-goat','<img class="goat-jaw" src="geissbock.webp" alt="" draggable="false" decoding="async"><img class="goat-body" src="geissbock.webp" alt="" draggable="false" decoding="async">',track);
  const goatW=goat.offsetWidth,goatH=goat.offsetHeight;
+ const localRect=c=>{
+  const r=c.origin.getBoundingClientRect(),t=track.getBoundingClientRect();
+  return {left:r.left-t.left,top:r.top-t.top,width:r.width,height:r.height};
+ };
+ const first=localRect(chosen[0]);
+ goat.style.setProperty('--goat-y',(first.top+first.height/2-goatH*.38)+'px');
  const moveTo=(c,ms)=>{
-  const r=c.origin.getBoundingClientRect();
+  const r=localRect(c);
   goat.style.setProperty('--goat-travel',ms+'ms');
-  goat.style.transform='translate3d('+((r.left+r.right)/2-goatW*1.02)+'px,'+((r.top+r.bottom)/2-goatH*.38)+'px,0)';
+  goat.style.transform='translate3d('+(r.left+r.width/2-goatW*1.02)+'px,'+(r.top+r.height/2-goatH*.38)+'px,0)';
  };
  // Give the entry transform a painted frame before starting the transition.
  gagLater(()=>moveTo(chosen[0],850),75);
@@ -1267,8 +1279,8 @@ function startGoat(){
   if(i)gagLater(()=>{goat.classList.remove('biting');moveTo(c,160)},delay-180);
   gagLater(()=>{
    c.origin.classList.add('gag-eaten');goat.classList.remove('biting');void goat.offsetWidth;goat.classList.add('biting');
-   const r=c.origin.getBoundingClientRect();
-   const crumb=gagElement('gag-goat-crumb');crumb.textContent=c.char;
+   const r=localRect(c);
+   const crumb=gagElement('gag-goat-crumb','',track);crumb.textContent=c.char;
    crumb.style.left=r.left+'px';crumb.style.top=r.top+'px';
    crumb.style.fontSize=getComputedStyle(c.origin).fontSize;
    crumb.style.setProperty('--bite-x',(-goatW*.12)+'px');
@@ -1276,13 +1288,13 @@ function startGoat(){
   },delay);
  });
  const done=950+(chosen.length-1)*570;
- gagLater(()=>{goat.classList.remove('biting');goat.style.setProperty('--goat-travel','900ms');goat.style.transform='translate3d('+(w+60)+'px,'+(target.y-goatH*.38)+'px,0)'},done+450);
+ gagLater(()=>{const r=localRect(chosen[chosen.length-1]);goat.classList.remove('biting');goat.style.setProperty('--goat-travel','900ms');goat.style.transform='translate3d('+(goatLayoutWidth+60)+'px,'+(r.top+r.height/2-goatH*.38)+'px,0)'},done+450);
  gagLater(()=>goatLetters.forEach(el=>el.classList.add('returning')),done+1400);
  finishGag(done+2250);
 }
-// The letters follow the document; cancel the fixed-position character on viewport changes.
-window.addEventListener('scroll',()=>{if(goatLetters.length)clearSnowSurprise()},{passive:true});
-window.addEventListener('resize',()=>{if(goatLetters.length)clearSnowSurprise()},{passive:true});
+// Scroll and mobile browser chrome height changes do not interrupt the goat.
+// A width change can reflow the lyric row; restore it safely in that case.
+window.addEventListener('resize',()=>{if(goatLetters.length&&document.documentElement.clientWidth!==goatLayoutWidth)clearSnowSurprise()},{passive:true});
 function startLights(){
  const frame=gagElement('gag-lights'),w=window.innerWidth,h=window.innerHeight,colors=['#ffcf70','#ffe2a0','#f9c35e','#ffdb88','#ffe7b1'];
  const spacing=39,px=Math.max(2,Math.round((w-36)/spacing)),py=Math.max(2,Math.round((h-36)/spacing));
