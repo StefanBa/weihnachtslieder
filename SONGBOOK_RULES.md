@@ -60,7 +60,7 @@ der ehemalige violette Vergleichssatz liegt in [HISTORICAL_HARMONIES.json](HISTO
   Silben in allen Strophen identisch harmonisieren. Refrain-Wiederholungen
   ebenfalls prüfen. Nicht unnötig Septakkorde hinzufügen.
 - Zwei schnelle Harmonien auf derselben Silbe intern mit `→` trennen,
-  z.B. `[G4→G]Gott`. Anzeige und Druck nutzen deutlichen Abstand ohne Pfeil.
+  z.B. `[G4→G]Gott`. Anzeige und Druck nutzen deutlichen Abstand ohne Pfeil und ohne Komma.
   4 bedeutet sus4, ohne Terz; Auflösung erst im nachfolgenden Durakkord.
 - Sichtbare Akkordnamen mit Mindestabstand, Text möglichst nur zwischen
   Wörtern umbrechen. Ausgeblendete Akkorde dürfen keinen Platz beanspruchen.
@@ -86,7 +86,7 @@ der ehemalige violette Vergleichssatz liegt in [HISTORICAL_HARMONIES.json](HISTO
 | 9 | Macht hoch die Tür | C | G | 5 |
 | 10 | Herbei, o ihr Gläubigen | E | D | 2 |
 | 11 | Es ist ein Ros entsprungen | C | G | 5 |
-| 12 | Stille Nacht | F | D | 3 |
+| 12 | Stille Nacht | F | C | 5 |
 
 Die bewusst gewählte Liedreihenfolge ist in `preferredSongOrder` hinterlegt.
 Liedliste, Website und Druck verwenden dieselbe Reihenfolge und Nummerierung.

@@ -312,3 +312,7 @@ Bei strophischen Liedern gilt grundsätzlich das Akkordschema der ersten Strophe
 - Normale Fassung enthält die abgestimmten Harmonien; violettes Overlay und dessen Bedienung entfernt. Archivierter Vergleich in HISTORICAL_HARMONIES.json.
 - Pfeile zwischen Akkorden einer Silbe nur noch intern; Website und Druck zeigen Abstand. Macht hoch die Tür: Schlussvorhalte G4/G und C4/C in allen Strophen.
 - Akkorde im offenen Liedwahlmenü sofort umschalten; CSS-Layout sofort aktualisieren, Akkordlabels nur bei wirklichem Instrumentwechsel ändern, Leseposition kompensieren.
+
+- 28.12.2026: Kommas zwischen aufeinanderfolgenden Akkorden durch Abstand ersetzt; bei O du fröhliche erstes «Freue» das abschliessende e in der Klavierfassung unter C/E ausgerichtet. Harmonien unverändert.
+
+- Stille Nacht: Gitarre C-Dur-Griffe mit Capo 5 statt D-Dur-Griffen mit Capo 3. Klingende Tonart F-Dur unverändert.

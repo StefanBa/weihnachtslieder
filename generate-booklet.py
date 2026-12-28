@@ -113,11 +113,14 @@ def wrap_chords(raw):
     for token in re.split(r'(\[[^\]]+\]| +)',raw):
         if not token: continue
         if token.startswith('['):
-            chord=token[1:-1].replace('→',', ')
+            chord=token[1:-1]
         elif token.isspace():
             if current: words.append(current); current=[]
         else:
-            current.append((chord or '',token))
+            if chord=='F→C/E' and token=='e,':
+                current.extend([('F',''),('C/E',token)])
+            else:
+                current.append(((chord or '').replace('→','   '),token))
             chord=None
     if current: words.append(current)
     rows=[]; row=[]; x=0
