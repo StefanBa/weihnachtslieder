@@ -34,6 +34,4 @@ for row,palette in enumerate(palettes):
         if row>=2:
             sprite=sprite.filter(ImageFilter.GaussianBlur([0,0,6.5,14,17,21][row]))
         sheet.paste(sprite,(col*cell,row*cell))
-root = Path(__file__).resolve().parent
-site_dir = root if (root/"index.html").is_file() else root.parent/"dist"
-sheet.save(site_dir/"snow-crystals.png",optimize=True)
+sheet.save(Path(__file__).resolve().parent/"snow-crystals.png",optimize=True)

@@ -113,7 +113,7 @@ def wrap_chords(raw):
     for token in re.split(r'(\[[^\]]+\]| +)',raw):
         if not token: continue
         if token.startswith('['):
-            chord=token[1:-1]
+            chord=token[1:-1].replace('→',', ')
         elif token.isspace():
             if current: words.append(current); current=[]
         else:
@@ -127,7 +127,7 @@ def wrap_chords(raw):
         for chord,lyric in word:
             lw=pdfmetrics.stringWidth(lyric,'Book',BODY)
             cw=pdfmetrics.stringWidth(chord,'BookBold',CHORD)
-            w=max(lw,cw+1 if chord else 0)
+            w=max(lw,cw+2.5 if chord else 0)
             units.append((width,chord,lyric));width+=w
         if row and x+space+width>PW-X-RIGHT:
             rows.append(row);row=[];x=0
