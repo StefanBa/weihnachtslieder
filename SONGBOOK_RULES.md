@@ -60,7 +60,7 @@ der ehemalige violette Vergleichssatz liegt in [HISTORICAL_HARMONIES.json](HISTO
   Silben in allen Strophen identisch harmonisieren. Refrain-Wiederholungen
   ebenfalls prüfen. Nicht unnötig Septakkorde hinzufügen.
 - Zwei schnelle Harmonien auf derselben Silbe intern mit `→` trennen,
-  z.B. `[G4→G]Gott`. Anzeige und Druck nutzen deutlichen Abstand ohne Pfeil und ohne Komma.
+  z.B. `[G4→G]Gott`. Die Silbe beginnt unter dem ersten Akkord; weitere Akkorde stehen mit demselben Mindestabstand rechts davon. Anzeige und Druck ohne Pfeil, Komma oder liedbezogene Sonderformatierung.
   4 bedeutet sus4, ohne Terz; Auflösung erst im nachfolgenden Durakkord.
 - Sichtbare Akkordnamen mit Mindestabstand, kein zusätzlicher Mindestabstand zwischen Textsilben; nur tatsächlich benötigter Platz für benachbarte Akkordnamen. Text möglichst nur zwischen
   Wörtern umbrechen. Ausgeblendete Akkorde dürfen keinen Platz beanspruchen.

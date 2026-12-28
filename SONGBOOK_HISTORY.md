@@ -318,3 +318,5 @@ Bei strophischen Liedern gilt grundsätzlich das Akkordschema der ersten Strophe
 - Stille Nacht: Gitarre C-Dur-Griffe mit Capo 5 statt D-Dur-Griffen mit Capo 3. Klingende Tonart F-Dur unverändert.
 
 - 28.12.2026: Mindestabstand nur auf direkt benachbarte Akkordbeschriftungen angewandt, zusätzlicher Silbenblock-Rand entfernt. Keine Änderung an Akkordankern oder Liedtexten. Druck entsprechend angepasst.
+
+- 28.12.2026: Sonderformatierung für erstes «Freue» in O du fröhliche entfernt. Am auf «Fre», G auf «u», F auf «e», C/E folgt noch auf derselben Silbe. Einheitliche Abstände für Akkordfolgen auf derselben Silbe in Website und Druck; Harmonien unverändert. Überschreibt die frühere C/E-Ausrichtung.

@@ -117,10 +117,7 @@ def wrap_chords(raw):
         elif token.isspace():
             if current: words.append(current); current=[]
         else:
-            if chord=='F→C/E' and token=='e,':
-                current.extend([('F',''),('C/E',token)])
-            else:
-                current.append(((chord or '').replace('→','   '),token))
+            current.append((chord or '',token))
             chord=None
     if current: words.append(current)
     rows=[]; row=[]; x=0
@@ -129,10 +126,15 @@ def wrap_chords(raw):
         units=[]; width=0
         for j,(chord,lyric) in enumerate(word):
             lw=pdfmetrics.stringWidth(lyric,'Book',BODY)
-            cw=pdfmetrics.stringWidth(chord,'BookBold',CHORD)
+            names=chord.split('→') if chord else ['']
+            cw=0
+            for k,name in enumerate(names):
+                units.append((width+cw,name,lyric if k==0 else ''))
+                cw+=pdfmetrics.stringWidth(name,'BookBold',CHORD)
+                if k+1<len(names):cw+=2.5
             gap=2.5 if chord and j+1<len(word) and word[j+1][0] else 0
             w=max(lw,cw+gap if chord else 0)
-            units.append((width,chord,lyric));width+=w
+            width+=w
         if row and x+space+width>PW-X-RIGHT:
             rows.append(row);row=[];x=0
         if row:x+=space
