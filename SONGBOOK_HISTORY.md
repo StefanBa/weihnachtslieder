@@ -320,3 +320,5 @@ Bei strophischen Liedern gilt grundsätzlich das Akkordschema der ersten Strophe
 - 28.12.2026: Mindestabstand nur auf direkt benachbarte Akkordbeschriftungen angewandt, zusätzlicher Silbenblock-Rand entfernt. Keine Änderung an Akkordankern oder Liedtexten. Druck entsprechend angepasst.
 
 - 28.12.2026: Sonderformatierung für erstes «Freue» in O du fröhliche entfernt. Am auf «Fre», G auf «u», F auf «e», C/E folgt noch auf derselben Silbe. Einheitliche Abstände für Akkordfolgen auf derselben Silbe in Website und Druck; Harmonien unverändert. Überschreibt die frühere C/E-Ausrichtung.
+
+- 28.12.2026: Hilfe «Über das Liederheft» bei den Druckversionen. Erklärt Bedienelemente, musikalische Grundsätze und Druck. Icons werden direkt aus den Original-Bedienelementen geklont. Keine Änderung der Lieddaten oder Druck-PDFs.
