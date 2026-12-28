@@ -316,3 +316,5 @@ Bei strophischen Liedern gilt grundsätzlich das Akkordschema der ersten Strophe
 - 28.12.2026: Kommas zwischen aufeinanderfolgenden Akkorden durch Abstand ersetzt; bei O du fröhliche erstes «Freue» das abschliessende e in der Klavierfassung unter C/E ausgerichtet. Harmonien unverändert.
 
 - Stille Nacht: Gitarre C-Dur-Griffe mit Capo 5 statt D-Dur-Griffen mit Capo 3. Klingende Tonart F-Dur unverändert.
+
+- 28.12.2026: Mindestabstand nur auf direkt benachbarte Akkordbeschriftungen angewandt, zusätzlicher Silbenblock-Rand entfernt. Keine Änderung an Akkordankern oder Liedtexten. Druck entsprechend angepasst.

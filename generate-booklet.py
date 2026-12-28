@@ -127,10 +127,11 @@ def wrap_chords(raw):
     space=pdfmetrics.stringWidth(' ','Book',BODY)
     for word in words:
         units=[]; width=0
-        for chord,lyric in word:
+        for j,(chord,lyric) in enumerate(word):
             lw=pdfmetrics.stringWidth(lyric,'Book',BODY)
             cw=pdfmetrics.stringWidth(chord,'BookBold',CHORD)
-            w=max(lw,cw+2.5 if chord else 0)
+            gap=2.5 if chord and j+1<len(word) and word[j+1][0] else 0
+            w=max(lw,cw+gap if chord else 0)
             units.append((width,chord,lyric));width+=w
         if row and x+space+width>PW-X-RIGHT:
             rows.append(row);row=[];x=0

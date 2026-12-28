@@ -62,7 +62,7 @@ der ehemalige violette Vergleichssatz liegt in [HISTORICAL_HARMONIES.json](HISTO
 - Zwei schnelle Harmonien auf derselben Silbe intern mit `→` trennen,
   z.B. `[G4→G]Gott`. Anzeige und Druck nutzen deutlichen Abstand ohne Pfeil und ohne Komma.
   4 bedeutet sus4, ohne Terz; Auflösung erst im nachfolgenden Durakkord.
-- Sichtbare Akkordnamen mit Mindestabstand, Text möglichst nur zwischen
+- Sichtbare Akkordnamen mit Mindestabstand, kein zusätzlicher Mindestabstand zwischen Textsilben; nur tatsächlich benötigter Platz für benachbarte Akkordnamen. Text möglichst nur zwischen
   Wörtern umbrechen. Ausgeblendete Akkorde dürfen keinen Platz beanspruchen.
   Nutzerkorrekturen der normalen Fassung haben Vorrang gegenüber dem
   historischen Archiv. Keine violette Version mehr in der Oberfläche.
