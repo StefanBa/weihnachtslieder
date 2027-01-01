@@ -328,3 +328,5 @@ Bei strophischen Liedern gilt grundsätzlich das Akkordschema der ersten Strophe
 - 01.01.2027: Schneesturm-Buchstaben auf eigener temporärer Compositing-Ebene, nach Flugende aus dem DOM entfernt; Flugkurve und Rückkehr unverändert. Weihnachtskugel-Fall ohne 30-Hz-Mobilbegrenzung, zeitbasierte Bewegung unverändert; Scherbenbudget und gewöhnlicher Schneefall unverändert.
 
 - 01.01.2027: Auch Scherben auf Bildschirmfrequenz interpoliert (bisherige nominale Physikschritte 30 Hz mobil/60 Hz Desktop, gleiche Gravitation, Rückprall, Reibung und Ausblendzeit). Fallender Eiszapfen bewegt eine eigene Compositing-Ebene mit statisch gezeichneter Eisform; Keyframes und Dauer unverändert.
+
+- 01.01.2027: Fallender Eiszapfen fällt ab dem Ablösen aus der Ruhe senkrecht mit konstanter Erdbeschleunigung (9,81 m/s² bei angenommener Szenenskala 100 CSS-px/m); Dauer aus sichtbarer Fallstrecke berechnet. Quadratische CSS-Transform-Kurve auf Compositing-Ebene, ohne Abbremsen, Verblassen oder Wegdriften. Wachstum und übrige Eiszapfen bleiben unverändert.

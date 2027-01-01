@@ -280,10 +280,12 @@ html:not(.pointer-input) #snowToggle:focus-visible,html:not(.pointer-input) .flo
 .gag-icicles{left:0;right:0;top:0;height:240px;overflow:visible}
 .gag-icicle{left:var(--icicle-x);top:0;width:var(--icicle-width);height:var(--icicle-length);background:linear-gradient(100deg,#a0c5d6b0,#faffffeb 38%,#c9e3edba 60%,#86b4c9a8);clip-path:polygon(0 0,100% 0,81% 32%,57% 100%,37% 60%);transform-origin:top;filter:drop-shadow(0 1px 2px #83a5b345);animation:icicle-grow 5.8s var(--icicle-delay) both}
 /* Keep the painted ice shape static; animate its enclosing compositor layer. */
-.gag-icicle.falling{background:none;clip-path:none;filter:none;will-change:transform,opacity;animation:icicle-fall 5.8s both}
+.gag-icicle.falling{background:none;clip-path:none;filter:none;will-change:transform,opacity;animation:icicle-ready 3.074s ease both,icicle-fall var(--fall-time) 3.074s cubic-bezier(.333333,0,.666667,.333333) forwards}
 .gag-icicle.falling::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#a0c5d6b0,#faffffeb 38%,#c9e3edba 60%,#86b4c9a8);clip-path:polygon(0 0,100% 0,81% 32%,57% 100%,37% 60%);filter:drop-shadow(0 1px 2px #83a5b345)}
 @keyframes icicle-grow{0%{transform:scaleY(0);opacity:0}28%,78%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(.92);opacity:0}}
-@keyframes icicle-fall{0%{transform:scaleY(0);opacity:0}30%,53%{transform:scaleY(1);opacity:1}62%{transform:translateY(28px) rotate(3deg);opacity:1}86%,100%{transform:translateY(110vh) rotate(40deg);opacity:0}}
+@keyframes icicle-ready{0%{transform:scaleY(0);opacity:0}56.604%,100%{transform:scaleY(1);opacity:1}}
+/* Constant acceleration from rest: y(t)=1/2*g*t². No easing-out or fading mid-flight. */
+@keyframes icicle-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--fall-distance),0)}}
 /* A tiny, right-facing goat; animated only while its gag is running. */
 .gag-eaten{opacity:0}
 .gag-eaten.returning{animation:goat-letter-return .7s both}
@@ -1437,15 +1439,20 @@ function startSleigh(){
 }
 function startIcicles(){
  const group=gagElement('gag-icicles');
- group.style.top=visibleTitleBottom()+'px';
+ const top=visibleTitleBottom();
+ group.style.top=top+'px';
+ // Physical scale for the screen scene: 100 CSS pixels per metre.
+ const gravity=9.81*100,fallDistance=Math.max(1,window.innerHeight-top+40);
+ const fallTime=Math.sqrt(2*fallDistance/gravity);
  const count=Math.max(9,Math.min(23,Math.round(window.innerWidth/38))),fallIndex=Math.floor(count*.62);
  for(let i=0;i<count;i++){
   const ice=document.createElement('i');
   ice.className='gag-icicle'+(i===fallIndex?' falling':'');
   gagStyle(ice,{'--icicle-x':(i/count*98+Math.random()*1.5)+'%','--icicle-width':(15+Math.random()*16)+'px','--icicle-length':(60+Math.random()*105+(i===fallIndex?45:0))+'px','--icicle-delay':(Math.random()*.35)+'s'});
+  if(i===fallIndex)gagStyle(ice,{'--fall-distance':fallDistance+'px','--fall-time':fallTime+'s'});
   group.append(ice);
  }
- finishGag(6250);
+ finishGag(Math.max(6250,3074+fallTime*1000+100));
 }
 let goatLetters=[],goatLayoutWidth=0;
 function restoreGoatLetters(){
