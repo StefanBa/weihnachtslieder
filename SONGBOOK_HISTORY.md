@@ -322,3 +322,5 @@ Bei strophischen Liedern gilt grundsätzlich das Akkordschema der ersten Strophe
 - 28.12.2026: Sonderformatierung für erstes «Freue» in O du fröhliche entfernt. Am auf «Fre», G auf «u», F auf «e», C/E folgt noch auf derselben Silbe. Einheitliche Abstände für Akkordfolgen auf derselben Silbe in Website und Druck; Harmonien unverändert. Überschreibt die frühere C/E-Ausrichtung.
 
 - 28.12.2026: Hilfe «Über das Liederheft» bei den Druckversionen. Erklärt Bedienelemente, musikalische Grundsätze und Druck. Icons werden direkt aus den Original-Bedienelementen geklont. Keine Änderung der Lieddaten oder Druck-PDFs.
+
+- 01.01.2027: Es ist ein Ros entsprungen, Schlusskadenz aller drei Strophen nach Foto Nr. 14 aus dem historischen Vergleich wieder übernommen: C/G auf hal bzw. Sünd, Gsus4–G auf ben bzw. und, C auf Nacht bzw. Tod. Vorangehende Harmonien unverändert. Gitarrenfunktion behält Quartvorhalt und Auflösung auch vor dem letzten Akkord; Quintbass wie üblich vereinfacht.
