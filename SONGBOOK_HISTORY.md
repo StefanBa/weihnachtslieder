@@ -324,3 +324,7 @@ Bei strophischen Liedern gilt grundsätzlich das Akkordschema der ersten Strophe
 - 28.12.2026: Hilfe «Über das Liederheft» bei den Druckversionen. Erklärt Bedienelemente, musikalische Grundsätze und Druck. Icons werden direkt aus den Original-Bedienelementen geklont. Keine Änderung der Lieddaten oder Druck-PDFs.
 
 - 01.01.2027: Es ist ein Ros entsprungen, Schlusskadenz aller drei Strophen nach Foto Nr. 14 aus dem historischen Vergleich wieder übernommen: C/G auf hal bzw. Sünd, Gsus4–G auf ben bzw. und, C auf Nacht bzw. Tod. Vorangehende Harmonien unverändert. Gitarrenfunktion behält Quartvorhalt und Auflösung auch vor dem letzten Akkord; Quintbass wie üblich vereinfacht.
+
+- 01.01.2027: Schneesturm-Buchstaben auf eigener temporärer Compositing-Ebene, nach Flugende aus dem DOM entfernt; Flugkurve und Rückkehr unverändert. Weihnachtskugel-Fall ohne 30-Hz-Mobilbegrenzung, zeitbasierte Bewegung unverändert; Scherbenbudget und gewöhnlicher Schneefall unverändert.
+
+- 01.01.2027: Auch Scherben auf Bildschirmfrequenz interpoliert (bisherige nominale Physikschritte 30 Hz mobil/60 Hz Desktop, gleiche Gravitation, Rückprall, Reibung und Ausblendzeit). Fallender Eiszapfen bewegt eine eigene Compositing-Ebene mit statisch gezeichneter Eisform; Keyframes und Dauer unverändert.

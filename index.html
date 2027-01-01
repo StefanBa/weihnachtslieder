@@ -163,7 +163,9 @@ html:not(.pointer-input) #snowToggle:focus-visible,html:not(.pointer-input) .flo
 #snowBackground .snow-plane{position:absolute;contain:none}
 #songs,.print-footer{position:relative;z-index:2}
 #songs,#songs article,#songs .verse,#songs .line,#songs .word,#songs .chunk,#songs .lyrics{background:transparent}
-#snowLayer,#snowNearLayer{z-index:6}
+#snowLayer,#snowLetterLayer,#snowNearLayer{z-index:6}
+/* Isolate the short-lived letter flight from the JS-driven storm particle surface. */
+#snowLetterLayer{transform:translate3d(0,0,0);will-change:transform}
 .snow-plane[hidden]{display:none}
 .snowflake{position:absolute;top:-28px;left:var(--x);width:var(--size);height:var(--size);opacity:var(--opacity);background-image:url('snow-crystals.png');background-repeat:no-repeat;background-size:400% 600%;background-position:var(--sprite-x) var(--sprite-y);animation:gentle-snow var(--duration) var(--delay) linear infinite}
 @keyframes gentle-snow{0%{transform:translate3d(0,-12px,0) rotate(var(--angle))}25%{transform:translate3d(var(--drift),27vh,0) rotate(calc(var(--angle) + 90deg))}50%{transform:translate3d(0,54vh,0) rotate(calc(var(--angle) + 180deg))}75%{transform:translate3d(calc(-1 * var(--drift)),81vh,0) rotate(calc(var(--angle) + 270deg))}100%{transform:translate3d(0,110vh,0) rotate(calc(var(--angle) + 360deg))}}
@@ -277,7 +279,9 @@ html:not(.pointer-input) #snowToggle:focus-visible,html:not(.pointer-input) .flo
 @keyframes puff{from{opacity:.25;transform:scale(.7)}to{opacity:.85;transform:scale(1.3)}}
 .gag-icicles{left:0;right:0;top:0;height:240px;overflow:visible}
 .gag-icicle{left:var(--icicle-x);top:0;width:var(--icicle-width);height:var(--icicle-length);background:linear-gradient(100deg,#a0c5d6b0,#faffffeb 38%,#c9e3edba 60%,#86b4c9a8);clip-path:polygon(0 0,100% 0,81% 32%,57% 100%,37% 60%);transform-origin:top;filter:drop-shadow(0 1px 2px #83a5b345);animation:icicle-grow 5.8s var(--icicle-delay) both}
-.gag-icicle.falling{animation:icicle-fall 5.8s both}
+/* Keep the painted ice shape static; animate its enclosing compositor layer. */
+.gag-icicle.falling{background:none;clip-path:none;filter:none;will-change:transform,opacity;animation:icicle-fall 5.8s both}
+.gag-icicle.falling::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#a0c5d6b0,#faffffeb 38%,#c9e3edba 60%,#86b4c9a8);clip-path:polygon(0 0,100% 0,81% 32%,57% 100%,37% 60%);filter:drop-shadow(0 1px 2px #83a5b345)}
 @keyframes icicle-grow{0%{transform:scaleY(0);opacity:0}28%,78%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(.92);opacity:0}}
 @keyframes icicle-fall{0%{transform:scaleY(0);opacity:0}30%,53%{transform:scaleY(1);opacity:1}62%{transform:translateY(28px) rotate(3deg);opacity:1}86%,100%{transform:translateY(110vh) rotate(40deg);opacity:0}}
 /* A tiny, right-facing goat; animated only while its gag is running. */
@@ -301,7 +305,7 @@ html:not(.pointer-input) #snowToggle:focus-visible,html:not(.pointer-input) .flo
 @media print{.snow-gag{display:none!important}.gag-eaten{opacity:1!important;animation:none!important}}
 
 </style><link rel="preload" as="image" href="geissbock.webp"></head><body class="no-chords">
-<header><div class="titlebar"><div class="inner"><h1>Weihnachtslieder</h1><span class="title-ornament" aria-hidden="true"><i></i><i></i><i></i></span></div></div></header><div id="snowBackground" aria-hidden="true" hidden><div id="snowHorizonLayer" class="snow-plane" hidden></div><div id="snowDeepLayer" class="snow-plane" hidden></div><div id="snowFarLayer" class="snow-plane" aria-hidden="true" hidden></div><div id="snowBackLayer" class="snow-plane" aria-hidden="true" hidden></div></div><div id="snowLayer" class="snow-plane" aria-hidden="true" hidden></div><div id="snowNearLayer" class="snow-plane" aria-hidden="true" hidden></div>
+<header><div class="titlebar"><div class="inner"><h1>Weihnachtslieder</h1><span class="title-ornament" aria-hidden="true"><i></i><i></i><i></i></span></div></div></header><div id="snowBackground" aria-hidden="true" hidden><div id="snowHorizonLayer" class="snow-plane" hidden></div><div id="snowDeepLayer" class="snow-plane" hidden></div><div id="snowFarLayer" class="snow-plane" aria-hidden="true" hidden></div><div id="snowBackLayer" class="snow-plane" aria-hidden="true" hidden></div></div><div id="snowLayer" class="snow-plane" aria-hidden="true" hidden></div><div id="snowLetterLayer" class="snow-plane" aria-hidden="true" hidden></div><div id="snowNearLayer" class="snow-plane" aria-hidden="true" hidden></div>
 <button id="instrumentMode" class="floating-tool" type="button" hidden aria-label="Klavier – zu Gitarre wechseln" title="Klavier – zu Gitarre wechseln"><span class="instrument-icon" data-mode="piano"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M7 5v14m5-14v14m5-14v14"/><path d="M7 6v6m10-6v6" stroke-width="3.6"/></svg></span><span class="instrument-icon" data-mode="guitar"><svg viewBox="0 0 24 24" width="31" height="31" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="rotate(38 12 12)"><path d="M10.65 11.2c-2.6-.8-4.55 1-3.5 3.4.45 1-.15 1.5-.75 2.45C4.85 20.05 7.4 22 12 22s7.15-1.95 5.6-4.95c-.6-.95-1.2-1.45-.75-2.45 1.05-2.4-.9-4.2-3.5-3.4"/><path d="M10.65 6.8v7.1h2.7V6.8M10.1 2h3.8v4.8h-3.8z"/><path d="M8.15 2.5h1.95m-1.95 1.9h1.95m-1.95 1.9h1.95m3.8-3.8h1.95m-1.95 1.9h1.95m-1.95 1.9h1.95" stroke-width="1.15"/><circle cx="12" cy="16.35" r="1.65"/><path d="M10 19.5h4"/></g></svg></span></button><button id="songSelect" type="button" class="floating-tool" aria-label="Liedauswahl öffnen" title="Liedauswahl öffnen" aria-expanded="false" aria-haspopup="dialog" aria-controls="songMenu"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h8M19 8v10a2.5 2.5 0 1 1-2.5-2.5H19M19 8l3-1"/></svg></button><button id="fontSize" type="button" class="floating-tool" aria-label="Grosse Schrift einschalten" title="Grosse Schrift einschalten" aria-pressed="false"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6.2" cy="14" r="4.2"/><circle cx="17.8" cy="14" r="4.2"/><path d="M10.4 14a2 2 0 0 1 3.2 0M2.2 13l2-7.5a2 2 0 0 1 2-1.5h1m14.6 9-2-7.5a2 2 0 0 0-2-1.5h-1"/></svg></button>
 <dialog id="songMenu" aria-labelledby="songMenuTitle"><div class="song-menu-heading"><button id="toggle" class="song-menu-chords" type="button" aria-label="Akkorde einblenden" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg><span>Akkorde</span></button><h2 id="songMenuTitle">Liedauswahl</h2><button id="closeSongMenu" type="button" aria-label="Liedauswahl schliessen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="songMenuList"></div></dialog><main id="songs"></main><footer class="print-footer" aria-label="Druckversionen"><a class="print-button" href="Weihnachtslieder-Gesang.pdf" target="_blank" rel="noopener" aria-label="Druckversion Gesang öffnen"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M7 14h10v7H7z"/></svg><span>Gesang</span></a><a class="print-button" href="Weihnachtslieder-A5-Broschuere.pdf" target="_blank" rel="noopener" aria-label="Druckversion Klavier öffnen"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M7 14h10v7H7z"/></svg><span>Klavier</span></a><a class="print-button" href="Weihnachtslieder-Gitarre.pdf" target="_blank" rel="noopener" aria-label="Druckversion Gitarre öffnen"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M7 14h10v7H7z"/></svg><span>Gitarre</span></a><div class="help-footer"><button id="helpOpen" type="button" aria-haspopup="dialog" aria-controls="helpMenu" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></svg>Über das Liederheft</button></div></footer>
 <dialog id="helpMenu" aria-labelledby="helpTitle"><div class="song-menu-heading"><span aria-hidden="true"></span><h2 id="helpTitle">Über das Liederheft</h2><button id="closeHelpMenu" type="button" aria-label="Hilfe schliessen"></button></div>
@@ -1134,7 +1138,7 @@ updateTitleBar();updateCurrentSong();
  // Regenerate both with scripts/generate-booklet.py whenever the song data changes.
 
 // A purely decorative snow overlay; never captures touches or appears in print.
-const snowToggle=document.getElementById('snowToggle'),snowLayer=document.getElementById('snowLayer'),snowBackLayer=document.getElementById('snowBackLayer'),snowFarLayer=document.getElementById('snowFarLayer'),snowNearLayer=document.getElementById('snowNearLayer'),snowBackground=document.getElementById('snowBackground'),snowDeepLayer=document.getElementById('snowDeepLayer'),snowHorizonLayer=document.getElementById('snowHorizonLayer');
+const snowToggle=document.getElementById('snowToggle'),snowLayer=document.getElementById('snowLayer'),snowBackLayer=document.getElementById('snowBackLayer'),snowFarLayer=document.getElementById('snowFarLayer'),snowNearLayer=document.getElementById('snowNearLayer'),snowBackground=document.getElementById('snowBackground'),snowDeepLayer=document.getElementById('snowDeepLayer'),snowHorizonLayer=document.getElementById('snowHorizonLayer'),snowLetterLayer=document.getElementById('snowLetterLayer');
 const snowPlanes=[
  // Keep the total mobile/desktop budgets unchanged from the four-plane version.
  {layer:snowNearLayer,depth:'near',count:[2,3],stormCount:[4,7],size:[18,29],opacity:[.65,.91],duration:[9,15],rate:[1.5,1.8]},
@@ -1172,6 +1176,7 @@ function restoreBlownLetters(){
  }
  parents.forEach(p=>p.normalize());
  blownLetters=[];
+ snowLetterLayer.hidden=true;
 }
 function blowLyrics(){
  restoreBlownLetters();
@@ -1220,7 +1225,14 @@ function blowLyrics(){
   const letter=document.createElement('span');letter.className='wind-letter';letter.textContent=c.char;
   letter.style.fontFamily=style.fontFamily;letter.style.fontSize=style.fontSize;letter.style.fontWeight=style.fontWeight;letter.style.color=style.color;
   Object.entries({'--letter-left':c.rect.left+'px','--letter-top':c.rect.top+'px','--fly-x':x+'px','--fly-y':y+'px','--twist':(Math.random()>.5?1:-1)*(90+Math.random()*220)+'deg','--letter-delay':delay+'s','--flight-time':flight+'s'}).forEach(([key,value])=>letter.style.setProperty(key,value));
-  snowLayer.append(letter);
+  snowLetterLayer.hidden=false;
+  snowLetterLayer.append(letter);
+  // The transform is CSS-driven at the browser's display cadence. Release
+  // the composited glyph immediately after its unchanged flight has ended.
+  letter.addEventListener('animationend',()=>{
+   letter.remove();
+   if(!snowLetterLayer.childElementCount)snowLetterLayer.hidden=true;
+  },{once:true});
   blownLetters.push({origin,letter});
  }
 }
@@ -1328,10 +1340,20 @@ function startOrnamentDrop(){
  ball.style.setProperty('--ornament-size',size+'px');
  ball.style.transform='translate3d('+(x-size/2)+'px,'+(-size*1.35)+'px,0) rotate(-12deg)';
  ball.innerHTML='<i class="ornament-decoration"></i>';snowNearLayer.append(ball);
- let started=null,previous=null,impact=null,shards=[];
+ let started=null,impact=null,shards=[],shardStepTime=0;
+ // Retain the previous nominal simulation rates, but display interpolated
+ // positions on every refresh, independently of the physics step.
+ const shardStep=1/(snowDevice()===0?30:60);
+ function advanceShard(p){
+  p.prevX=p.x;p.prevY=p.y;p.prevAngle=p.angle;
+  const dt=shardStep;
+  p.vy+=950*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;
+  const ground=h-p.size*.7;
+  if(p.y>=ground){p.y=ground;p.vy=Math.abs(p.vy)>55?-p.vy*.22:0;p.vx*=Math.pow(.08,dt*4);p.spin*=Math.pow(.08,dt*4)}
+ }
  const startY=-size*.85,endY=h-size/2,fallTime=Math.max(.85,Math.min(1.5,Math.sqrt(2*(endY-startY)/1000)));
  function shatter(now,centerX){
-  ball.remove();impact=now;previous=now;
+  ball.remove();impact=now;
   const palette=[['#ff9b84','#d72b3c'],['#ffcdac','#ad1632'],['#ffdf87','#c9953c'],['#f9736e','#b91c36']];
   for(let i=0;i<(snowDevice()===0?18:26);i++){
    const el=document.createElement('span');el.className='ornament-shard';
@@ -1342,28 +1364,32 @@ function startOrnamentDrop(){
    snowNearLayer.append(el);
    shards.push({el,x:centerX+(Math.random()-.5)*size*.72,y:h-piece*.6-Math.random()*size*.3,vx:(Math.random()-.5)*650,vy:-140-Math.random()*350,angle:Math.random()*360,spin:(Math.random()-.5)*1100,size:piece});
   }
+  shards.forEach(advanceShard);
  }
  function frame(now){
   if(snowNearLayer.hidden||document.hidden)return;
-  if(started===null){started=now;previous=now}
-  else if(snowDevice()===0&&now-previous<32){ornamentFrame=requestAnimationFrame(frame);return}
+  if(started===null)started=now;
+  // Both fall and interpolated shards render at display cadence.
   if(impact===null){
    const p=Math.min(1,(now-started)/1000/fallTime),cx=x+14*p,cy=startY+(endY-startY)*p*p;
    ball.style.transform='translate3d('+(cx-size/2)+'px,'+(cy-size/2)+'px,0) rotate('+((p*p)*48-12)+'deg)';
    if(p===1)shatter(now,cx);
   }
   if(impact!==null){
-   const dt=Math.min(.05,(now-previous)/1000),age=(now-impact)/1000;
-   for(const p of shards){
-    p.vy+=950*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;
-    const ground=h-p.size*.7;
-    if(p.y>=ground){p.y=ground;p.vy=Math.abs(p.vy)>55?-p.vy*.22:0;p.vx*=Math.pow(.08,dt*4);p.spin*=Math.pow(.08,dt*4)}
-    p.el.style.transform='translate3d('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px,0) rotate('+p.angle.toFixed(1)+'deg)';
-    p.el.style.opacity=String(Math.max(0,Math.min(1,(2.6-age)/.7)));
-   }
+   const age=(now-impact)/1000;
    if(age>=2.6){clearSnowSurprise();return}
+   while(shardStepTime+shardStep<=age){
+    shards.forEach(advanceShard);shardStepTime+=shardStep;
+   }
+   const mix=Math.max(0,Math.min(1,(age-shardStepTime)/shardStep));
+   const lerp=(a,b)=>a+(b-a)*mix;
+   const opacity=String(Math.max(0,Math.min(1,(2.6-age)/.7)));
+   for(const p of shards){
+    p.el.style.transform='translate3d('+lerp(p.prevX,p.x).toFixed(1)+'px,'+lerp(p.prevY,p.y).toFixed(1)+'px,0) rotate('+lerp(p.prevAngle,p.angle).toFixed(1)+'deg)';
+    if(p.el.style.opacity!==opacity)p.el.style.opacity=opacity;
+   }
   }
-  previous=now;ornamentFrame=requestAnimationFrame(frame);
+  ornamentFrame=requestAnimationFrame(frame);
  }
  ornamentFrame=requestAnimationFrame(frame);
  snowEventTimer=setTimeout(clearSnowSurprise,6500);
